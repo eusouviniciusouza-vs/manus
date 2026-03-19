@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Platform — Configurações</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── SETTINGS LAYOUT ── */
+.settings-layout{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:start}
+.settings-nav{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;position:sticky;top:80px}
+.sn-section{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);padding:12px 16px 4px;font-weight:500}
+.sn-item{padding:10px 16px;font-size:13px;color:var(--text-2);cursor:pointer;transition:all .15s;border-left:3px solid transparent;display:flex;align-items:center;gap:9px;user-select:none}
+.sn-item:hover{background:var(--bg);color:var(--text)}
+.sn-item.active{background:var(--primary-light);color:var(--primary);border-left-color:var(--primary);font-weight:500}
+.sn-item svg{opacity:.6;flex-shrink:0}
+.sn-item.active svg{opacity:1}
+
+/* ── SECTION CARDS ── */
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);margin-bottom:16px;overflow:hidden}
+.sec-hdr{padding:18px 22px 16px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sec-title{font-size:15px;font-weight:600;color:var(--text)}
+.sec-sub{font-size:12.5px;color:var(--text-muted);margin-top:3px}
+.sec-body{padding:20px 22px}
+
+/* ── FORMS ── */
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.full{grid-template-columns:1fr}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11.5px;color:var(--text-2);font-weight:500}
+.form-input,.form-select,.form-textarea{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:var(--f);outline:none;transition:border-color .15s;width:100%;appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary);background:var(--card)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--text-muted)}
+.form-hint{font-size:11.5px;color:var(--text-muted);margin-top:3px}
+.form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border-light)}
+.form-textarea{min-height:80px;resize:vertical}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border-light)}
+.toggle-row:last-child{border-bottom:none}
+.toggle-name{font-size:13px;font-weight:500;color:var(--text)}
+.toggle-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+.toggle{width:40px;height:22px;background:var(--border);border-radius:11px;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--primary)}
+.toggle::after{content:'';width:16px;height:16px;background:#fff;border-radius:50%;position:absolute;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:21px}
+
+/* ── LIST TABLES (DataCrazy style) ── */
+.list-table{width:100%;border-collapse:collapse}
+.list-table th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);padding:10px 14px;text-align:left;border-bottom:2px solid var(--border-light);font-weight:500;background:var(--bg)}
+.list-table td{padding:12px 14px;border-bottom:1px solid var(--border-light);vertical-align:middle;font-size:13px}
+.list-table tr:last-child td{border-bottom:none}
+.list-table tr:hover td{background:rgba(26,92,62,.02)}
+.td-actions{display:flex;gap:6px}
+
+/* ── ITEMS ── */
+.item-tag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 10px;border-radius:20px;font-weight:500}
+.color-dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex-shrink:0}
+.status-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;border-radius:6px;font-weight:500;border:1px solid}
+
+/* ── SOURCE/STATUS ROWS ── */
+.source-row{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--border-light)}
+.source-row:last-child{border-bottom:none}
+.source-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.source-name{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.source-count{font-size:12px;color:var(--text-muted)}
+
+/* ── STAGE DRAG ROW ── */
+.stage-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-light);cursor:grab}
+.stage-row:last-child{border-bottom:none}
+.stage-handle{color:var(--text-muted);opacity:.4;font-size:16px;user-select:none}
+.stage-color-pick{width:20px;height:20px;border-radius:50%;border:none;cursor:pointer;flex-shrink:0}
+.stage-name-input{flex:1;border:1px solid transparent;background:transparent;font-size:13px;color:var(--text);font-family:var(--f);padding:4px 8px;border-radius:6px;outline:none}
+.stage-name-input:focus{border-color:var(--border);background:var(--bg)}
+.stage-type{font-size:11px;color:var(--text-muted);background:var(--bg);padding:3px 8px;border-radius:20px}
+
+/* ── PLAN CARDS ── */
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.plan-card{border:2px solid var(--border-light);border-radius:var(--radius);padding:16px;transition:border-color .15s;cursor:pointer;position:relative}
+.plan-card:hover{border-color:var(--primary-light)}
+.plan-card.selected{border-color:var(--primary);background:var(--primary-light)}
+.plan-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.plan-price{font-size:22px;font-weight:700;color:var(--primary);margin-bottom:10px}
+.plan-price span{font-size:13px;font-weight:400;color:var(--text-muted)}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:5px}
+.plan-features li{font-size:12.5px;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.plan-features li::before{content:'✓';color:var(--primary);font-weight:700;font-size:11px}
+</style>
+</head>
+<body>
+
+<nav class="sidebar"></nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.414 1.414M11.536 11.536l1.414 1.414M3.05 12.95l1.414-1.414M11.536 4.464l1.414-1.414" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span>Configurações</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 1.5A3.5 3.5 0 004.5 5v2.5L3 9.5h10l-1.5-2V5A3.5 3.5 0 008 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="settings-layout">
+
+      <!-- LEFT NAV -->
+      <div class="settings-nav">
+        <div class="sn-section">Agência</div>
+        <div class="sn-item active" onclick="showSection('agencia',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Perfil da Agência
+        </div>
+        <div class="sn-item" onclick="showSection('servicos',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 3.5V2.5a.5.5 0 01.5-.5h4a.5.5 0 01.5.5v1M8 7v3M6.5 8.5h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Serviços / Produtos
+        </div>
+        <div class="sn-section">Equipe</div>
+        <div class="sn-item" onclick="showSection('equipe',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 13.5c0-2.485 2.015-4.5 4.5-4.5s4.5 2.015 4.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.5" cy="5" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 13.5c0-2.071-1.343-3.787-3.25-4.35" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Usuários & Equipe
+        </div>
+        <div class="sn-section">CRM</div>
+        <div class="sn-item" onclick="showSection('fontes',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l2 4.5h4.5l-3.5 2.5 1.5 4.5L8 10.5l-4.5 3 1.5-4.5L1.5 6.5H6z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          Fontes do Lead
+        </div>
+        <div class="sn-item" onclick="showSection('status',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6.5" y="6" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11.5" y="1.5" width="3" height="11.5" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+          Status do Lead
+        </div>
+        <div class="sn-section">Sistema</div>
+        <div class="sn-item" onclick="showSection('integracoes',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 8h3l2-5 3 10 2-5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Integrações
+        </div>
+        <div class="sn-item" onclick="showSection('notificacoes',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1.5A3.5 3.5 0 004.5 5v2.5L3 9.5h10l-1.5-2V5A3.5 3.5 0 008 1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.4"/></svg>
+          Notificações
+        </div>
+        <div class="sn-item" onclick="showSection('portal',this)">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 6.5h13" stroke="currentColor" stroke-width="1.4"/><circle cx="4.5" cy="4.5" r=".8" fill="currentColor"/><circle cx="7" cy="4.5" r=".8" fill="currentColor"/></svg>
+          Portal do Cliente
+        </div>
+      </div>
+
+      <!-- CONTENT AREA -->
+      <div>
+
+        <!-- ── AGÊNCIA ── -->
+        <div id="sec-agencia">
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Perfil da Agência</div><div class="sec-sub">Informações visíveis nos relatórios e no portal do cliente</div></div>
+            </div>
+            <div class="sec-body">
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Nome da agência</label><input class="form-input" value="VS Marketing & Consultoria"></div>
+                <div class="form-group"><label class="form-label">CNPJ</label><input class="form-input" placeholder="XX.XXX.XXX/0001-XX"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">E-mail principal</label><input class="form-input" value="contato@vsmarketing.com.br" type="email"></div>
+                <div class="form-group"><label class="form-label">WhatsApp comercial</label><input class="form-input" placeholder="(11) 99999-9999"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label class="form-label">Site</label><input class="form-input" value="https://vsmarketing.com.br" type="url"></div>
+                <div class="form-group"><label class="form-label">Instagram</label><input class="form-input" placeholder="@vsmarketing"></div>
+              </div>
+              <div class="form-row full">
+                <div class="form-group"><label class="form-label">Logo (URL)</label><input class="form-input" placeholder="https://..."><div class="form-hint">Exibida no portal do cliente e nos relatórios em PDF</div></div>
+              </div>
+              <div class="form-row full">
+                <div class="form-group"><label class="form-label">Bio / Descrição</label><textarea class="form-textarea" placeholder="Descreva sua agência..."></textarea></div>
+              </div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Salvo!')">Salvar alterações</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── SERVIÇOS / PRODUTOS ── -->
+        <div id="sec-servicos" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Serviços / Produtos</div><div class="sec-sub">Catálogo de serviços oferecidos — aparece no CRM ao montar proposta</div></div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-servico')">+ Novo Serviço</button>
+            </div>
+            <div class="sec-card-body">
+              <table class="list-table" id="servicosTable">
+                <thead>
+                  <tr>
+                    <th>Serviço</th>
+                    <th>Categoria</th>
+                    <th>Valor</th>
+                    <th>Tipo</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="servicosTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── EQUIPE ── -->
+        <div id="sec-equipe" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Usuários & Equipe</div><div class="sec-sub">Gerencie acessos e permissões dos membros da equipe</div></div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-usuario')">+ Convidar</button>
+            </div>
+            <div class="sec-card-body">
+              <table class="list-table">
+                <thead>
+                  <tr><th>Usuário</th><th>E-mail</th><th>Função</th><th>Área</th><th>Status</th><th></th></tr>
+                </thead>
+                <tbody id="equipeTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── FONTES DO LEAD ── -->
+        <div id="sec-fontes" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Fontes do Lead</div><div class="sec-sub">Origens de captação — usadas no CRM para rastrear canal de entrada</div></div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-fonte')">+ Nova Fonte</button>
+            </div>
+            <div class="sec-body" id="fontesBody">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ── STATUS DO LEAD ── -->
+        <div id="sec-status" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Status do Lead</div><div class="sec-sub">Etapas do funil de vendas — arraste para reordenar</div></div>
+              <button class="btn btn-primary btn-sm" onclick="openModal('modal-status-lead')">+ Nova Etapa</button>
+            </div>
+            <div class="sec-body" id="stagesBody">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="sec-hdr">
+              <div><div class="sec-title">Motivos de Perda</div><div class="sec-sub">Razões registradas ao marcar lead como perdido</div></div>
+              <button class="btn btn-outline btn-sm" onclick="openModal('modal-motivo')">+ Adicionar</button>
+            </div>
+            <div class="sec-body" id="motivosBody"></div>
+          </div>
+        </div>
+
+        <!-- ── INTEGRAÇÕES ── -->
+        <div id="sec-integracoes" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr"><div><div class="sec-title">Automação (n8n)</div><div class="sec-sub">Conecte com seus workflows</div></div>
+              <span class="status-pill sp-green" style="font-size:11px">Conectado</span>
+            </div>
+            <div class="sec-body">
+              <div class="form-row full"><div class="form-group"><label class="form-label">n8n — Webhook Base URL</label><input class="form-input" placeholder="https://seu-n8n.com/webhook/"><div class="form-hint">URL base para acionar automações via webhook</div></div></div>
+              <div class="form-row"><div class="form-group"><label class="form-label">Webhook — Entrada de Lead</label><input class="form-input" placeholder="/wh/lead-entrada"></div><div class="form-group"><label class="form-label">Webhook — Reunião Confirmada</label><input class="form-input" placeholder="/wh/reuniao-confirmada"></div></div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Salvo!')">Salvar</button></div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="sec-hdr"><div><div class="sec-title">WhatsApp (Evolution API)</div><div class="sec-sub">Envio de mensagens automáticas</div></div>
+              <span class="status-pill sp-amber" style="font-size:11px">Pendente</span>
+            </div>
+            <div class="sec-body">
+              <div class="form-row"><div class="form-group"><label class="form-label">Base URL</label><input class="form-input" placeholder="https://api.evolutionapi.com"></div><div class="form-group"><label class="form-label">Instance Name</label><input class="form-input" placeholder="vsmarketing"></div></div>
+              <div class="form-row full"><div class="form-group"><label class="form-label">API Key</label><input class="form-input" type="password" placeholder="•••••••••••••••"><div class="form-hint">Gerada no painel da Evolution API</div></div></div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Salvo!')">Salvar</button></div>
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="sec-hdr"><div><div class="sec-title">Outras Integrações</div></div></div>
+            <div class="sec-body">
+              <div class="form-row"><div class="form-group"><label class="form-label">Google Analytics ID</label><input class="form-input" placeholder="G-XXXXXXXXXX"></div><div class="form-group"><label class="form-label">Meta Ads Account ID</label><input class="form-input" placeholder="act_XXXXXXXXXX"></div></div>
+              <div class="form-row"><div class="form-group"><label class="form-label">RD Station API Key</label><input class="form-input" type="password" placeholder="•••"></div><div class="form-group"><label class="form-label">ActiveCampaign URL</label><input class="form-input" placeholder="https://sua-conta.api-us1.com"></div></div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Salvo!')">Salvar</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── NOTIFICAÇÕES ── -->
+        <div id="sec-notificacoes" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr"><div><div class="sec-title">Notificações</div><div class="sec-sub">Configure quando e como receber alertas no sistema</div></div></div>
+            <div class="sec-body">
+              <div class="toggle-row"><div><div class="toggle-name">Novo cliente cadastrado</div><div class="toggle-desc">Alerta ao adicionar cliente na plataforma</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Lead entrando no funil</div><div class="toggle-desc">Notificar quando novo lead é capturado via webhook</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Tarefa vencendo hoje</div><div class="toggle-desc">Alerta de tarefas com vencimento no dia atual</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Pagamento pendente</div><div class="toggle-desc">Alerta quando cliente está com pagamento atrasado</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Automação executada</div><div class="toggle-desc">Receber log quando uma automação n8n é disparada</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Relatório gerado</div><div class="toggle-desc">Notificar quando um relatório for criado ou exportado</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Resumo semanal (WhatsApp)</div><div class="toggle-desc">Enviar relatório resumido toda segunda-feira via WhatsApp</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Preferências salvas!')">Salvar preferências</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── PORTAL DO CLIENTE ── -->
+        <div id="sec-portal" style="display:none">
+          <div class="settings-section">
+            <div class="sec-hdr"><div><div class="sec-title">Portal do Cliente</div><div class="sec-sub">Personalize a experiência do cliente no portal white-label</div></div></div>
+            <div class="sec-body">
+              <div class="form-row"><div class="form-group"><label class="form-label">Cor primária do portal</label><input class="form-input" type="color" value="#1A5C3E" style="height:42px;padding:4px"></div><div class="form-group"><label class="form-label">Nome exibido no portal</label><input class="form-input" value="VS Marketing"></div></div>
+              <div class="form-row full"><div class="form-group"><label class="form-label">URL de acesso do cliente</label><input class="form-input" value="https://app.vsmarketing.com.br/portal" readonly><div class="form-hint">Compartilhe este link com os clientes para acessar o portal</div></div></div>
+              <div class="sec-title" style="font-size:13px;margin-bottom:12px;margin-top:16px">Módulos visíveis no portal</div>
+              <div class="toggle-row"><div><div class="toggle-name">Planner de Conteúdo</div><div class="toggle-desc">Cliente visualiza e aprova posts do mês</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Tráfego Pago</div><div class="toggle-desc">Relatórios de Meta Ads e Google Ads</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">CRM do Cliente</div><div class="toggle-desc">Pipeline e leads do próprio negócio</div></div><div class="toggle" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Financeiro</div><div class="toggle-desc">Faturas e histórico de pagamentos</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="toggle-row"><div><div class="toggle-name">Chat com a Agência</div><div class="toggle-desc">Canal de comunicação direto no portal</div></div><div class="toggle on" onclick="this.classList.toggle('on')"></div></div>
+              <div class="form-footer"><button class="btn btn-primary btn-sm" onclick="alert('Salvo!')">Salvar configurações</button></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL: NOVO SERVIÇO -->
+<div class="modal-overlay" id="modal-servico">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-hdr">
+      <div><div class="modal-title">Novo Serviço</div><div class="modal-sub">Adicione ao catálogo de serviços da agência</div></div>
+      <button class="modal-close" onclick="closeModal('modal-servico')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row full"><div class="form-group"><label class="form-label">Nome do serviço</label><input class="form-input" id="sv-nome" placeholder="Ex: Gestão de Tráfego Pago"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Categoria</label><select class="form-select" id="sv-cat"><option>Marketing Digital</option><option>Criação de Conteúdo</option><option>Tecnologia / CRM</option><option>Consultoria</option><option>Design</option><option>Outros</option></select></div><div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="sv-tipo"><option value="mensal">Recorrente (mensal)</option><option value="unico">Avulso (único)</option><option value="projeto">Projeto</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Valor base (R$)</label><input class="form-input" id="sv-valor" placeholder="1500" type="number"></div><div class="form-group"><label class="form-label">Status</label><select class="form-select" id="sv-status"><option value="ativo">Ativo</option><option value="inativo">Inativo</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label class="form-label">Descrição</label><textarea class="form-textarea" id="sv-desc" placeholder="Descreva o que inclui este serviço..."></textarea></div></div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-servico')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveServico()">Salvar Serviço</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO USUÁRIO -->
+<div class="modal-overlay" id="modal-usuario">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-hdr">
+      <div><div class="modal-title">Convidar Usuário</div><div class="modal-sub">Defina acesso e função na equipe</div></div>
+      <button class="modal-close" onclick="closeModal('modal-usuario')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="us-nome" placeholder="Nome completo"></div><div class="form-group"><label class="form-label">E-mail</label><input class="form-input" id="us-email" placeholder="email@vsmarketing.com.br" type="email"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Função</label><select class="form-select" id="us-funcao"><option value="admin">Administrador</option><option value="gestor">Gestor de Clientes</option><option value="vendedor">Vendedor / SDR</option><option value="marketing">Marketing / Conteúdo</option><option value="trafego">Gestor de Tráfego</option><option value="financeiro">Financeiro</option></select></div><div class="form-group"><label class="form-label">Área</label><select class="form-select" id="us-area"><option>Comercial</option><option>Marketing</option><option>Operacional</option><option>Financeiro</option><option>Gestão</option></select></div></div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-usuario')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveUsuario()">Convidar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVA FONTE -->
+<div class="modal-overlay" id="modal-fonte">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr">
+      <div><div class="modal-title">Nova Fonte de Lead</div></div>
+      <button class="modal-close" onclick="closeModal('modal-fonte')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row full"><div class="form-group"><label class="form-label">Nome da fonte</label><input class="form-input" id="fo-nome" placeholder="Ex: Instagram Orgânico"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Ícone / Emoji</label><input class="form-input" id="fo-emoji" placeholder="📱" style="font-size:20px"></div><div class="form-group"><label class="form-label">Cor</label><input class="form-input" id="fo-cor" type="color" value="#2563EB" style="height:42px;padding:4px"></div></div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-fonte')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveFonte()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: NOVO STATUS LEAD -->
+<div class="modal-overlay" id="modal-status-lead">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-hdr">
+      <div><div class="modal-title">Nova Etapa do Funil</div></div>
+      <button class="modal-close" onclick="closeModal('modal-status-lead')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row full"><div class="form-group"><label class="form-label">Nome da etapa</label><input class="form-input" id="st-nome" placeholder="Ex: Negociação"></div></div>
+      <div class="form-row"><div class="form-group"><label class="form-label">Cor</label><input class="form-input" id="st-cor" type="color" value="#7B6DC9" style="height:42px;padding:4px"></div><div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="st-tipo"><option value="aberto">Aberto</option><option value="ganho">Ganho (venda)</option><option value="perdido">Perdido</option></select></div></div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-status-lead')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveStage()">Adicionar Etapa</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+var servicos = JSON.parse(localStorage.getItem('vs_servicos') || 'null') || [
+  {id:1,nome:'Tráfego Pago (Meta + Google)',categoria:'Marketing Digital',tipo:'mensal',valor:1800,status:'ativo',desc:'Gestão completa de anúncios pagos'},
+  {id:2,nome:'Gestão de Conteúdo',categoria:'Criação de Conteúdo',tipo:'mensal',valor:1200,status:'ativo',desc:'Produção e agendamento de posts'},
+  {id:3,nome:'Landing Page',categoria:'Tecnologia / CRM',tipo:'unico',valor:2500,status:'ativo',desc:'Criação de página de conversão'},
+  {id:4,nome:'CRM Comercial',categoria:'Tecnologia / CRM',tipo:'mensal',valor:500,status:'ativo',desc:'Setup e gestão do CRM'},
+  {id:5,nome:'Sprint 90D',categoria:'Consultoria',tipo:'projeto',valor:8000,status:'ativo',desc:'Consultoria intensiva 90 dias'},
+  {id:6,nome:'Performance 180D',categoria:'Consultoria',tipo:'projeto',valor:15000,status:'ativo',desc:'Acompanhamento estratégico 180 dias'},
+];
+
+var equipe = JSON.parse(localStorage.getItem('vs_equipe') || 'null') || [
+  {id:1,nome:'Vinicius',email:'vinicius@vsmarketing.com.br',funcao:'admin',area:'Gestão',status:'ativo',initials:'V'},
+  {id:2,nome:'Maria Clara',email:'maria@vsmarketing.com.br',funcao:'marketing',area:'Marketing',status:'ativo',initials:'M'},
+  {id:3,nome:'Lucas Oliveira',email:'lucas@vsmarketing.com.br',funcao:'trafego',area:'Marketing',status:'ativo',initials:'L'},
+  {id:4,nome:'Amanda Santos',email:'amanda@vsmarketing.com.br',funcao:'vendedor',area:'Comercial',status:'ativo',initials:'A'},
+];
+
+var fontes = JSON.parse(localStorage.getItem('vs_fontes') || 'null') || [
+  {id:1,nome:'Instagram Orgânico',emoji:'📸',cor:'#E1306C',count:18},
+  {id:2,nome:'WhatsApp',emoji:'💬',cor:'#25D366',count:12},
+  {id:3,nome:'Google / SEO',emoji:'🔍',cor:'#4285F4',count:7},
+  {id:4,nome:'Tráfego Pago (Meta)',emoji:'📢',cor:'#1877F2',count:15},
+  {id:5,nome:'Indicação',emoji:'👥',cor:'#C47A1A',count:9},
+  {id:6,nome:'Site Orgânico',emoji:'🌐',cor:'#1A5C3E',count:5},
+];
+
+var stages = JSON.parse(localStorage.getItem('vs_stages') || 'null') || [
+  {id:1,nome:'Novo Lead',cor:'#2563EB',tipo:'aberto'},
+  {id:2,nome:'Qualificado',cor:'#C47A1A',tipo:'aberto'},
+  {id:3,nome:'Reunião Agendada',cor:'#7B6DC9',tipo:'aberto'},
+  {id:4,nome:'Proposta Enviada',cor:'#1A5C3E',tipo:'aberto'},
+  {id:5,nome:'Negociação',cor:'#C4A040',tipo:'aberto'},
+  {id:6,nome:'Fechado (Ganho)',cor:'#1B8A5C',tipo:'ganho'},
+  {id:7,nome:'Perdido',cor:'#C84B4B',tipo:'perdido'},
+];
+
+var motivos = JSON.parse(localStorage.getItem('vs_motivos') || 'null') || [
+  'Preço elevado','Sem budget agora','Optou por outro fornecedor','Sumiu / sem resposta','Momento não é o certo'
+];
+
+function saveAll(){
+  localStorage.setItem('vs_servicos',JSON.stringify(servicos));
+  localStorage.setItem('vs_equipe',JSON.stringify(equipe));
+  localStorage.setItem('vs_fontes',JSON.stringify(fontes));
+  localStorage.setItem('vs_stages',JSON.stringify(stages));
+  localStorage.setItem('vs_motivos',JSON.stringify(motivos));
+}
+
+/* ── SECTION NAV ── */
+function showSection(id, btn) {
+  document.querySelectorAll('[id^="sec-"]').forEach(function(s){s.style.display='none';});
+  document.getElementById('sec-'+id).style.display='';
+  document.querySelectorAll('.sn-item').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+
+  // check URL tab param
+  const url = new URL(window.location);
+  url.searchParams.set('tab', id);
+  window.history.replaceState(null,'',url);
+
+  // render dynamic sections
+  if(id==='servicos') renderServicos();
+  if(id==='equipe') renderEquipe();
+  if(id==='fontes') renderFontes();
+  if(id==='status') renderStages();
+}
+
+/* ── SERVIÇOS ── */
+var TIPO_LABEL = {mensal:'Recorrente',unico:'Avulso',projeto:'Projeto'};
+var TIPO_COLOR = {mensal:'sp-green',unico:'sp-blue',projeto:'sp-amber'};
+
+function renderServicos(){
+  var tb = document.getElementById('servicosTbody');
+  if(!tb) return;
+  tb.innerHTML = servicos.map(function(s){
+    return '<tr>'+
+      '<td><div style="font-weight:500;color:var(--text)">'+s.nome+'</div><div style="font-size:11.5px;color:var(--text-muted)">'+s.desc+'</div></td>'+
+      '<td><span style="font-size:12px;color:var(--text-2)">'+s.categoria+'</span></td>'+
+      '<td><span style="font-size:13px;font-weight:600;color:var(--text)">R$'+Number(s.valor).toLocaleString('pt-BR')+'</span></td>'+
+      '<td><span class="status-pill '+TIPO_COLOR[s.tipo]+'">'+TIPO_LABEL[s.tipo]+'</span></td>'+
+      '<td><span class="status-pill '+(s.status==='ativo'?'sp-green':'sp-red')+'">'+s.status+'</span></td>'+
+      '<td><div class="td-actions"><button class="btn btn-outline btn-xs" onclick="deleteServico('+s.id+')">Remover</button></div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function saveServico(){
+  var nome = document.getElementById('sv-nome').value.trim();
+  if(!nome){alert('Informe o nome do serviço');return;}
+  var newId = servicos.length ? Math.max.apply(null,servicos.map(function(s){return s.id;}))+1 : 1;
+  servicos.push({id:newId,nome:nome,categoria:document.getElementById('sv-cat').value,tipo:document.getElementById('sv-tipo').value,valor:parseFloat(document.getElementById('sv-valor').value)||0,status:document.getElementById('sv-status').value,desc:document.getElementById('sv-desc').value});
+  saveAll(); closeModal('modal-servico'); renderServicos();
+}
+
+function deleteServico(id){
+  if(!confirm('Remover serviço?')) return;
+  servicos = servicos.filter(function(s){return s.id!==id;});
+  saveAll(); renderServicos();
+}
+
+/* ── EQUIPE ── */
+var FUNCAO_LABELS = {admin:'Administrador',gestor:'Gestor de Clientes',vendedor:'Vendedor / SDR',marketing:'Marketing',trafego:'Gestor de Tráfego',financeiro:'Financeiro'};
+var FUNCAO_COLORS = {admin:'sp-green',gestor:'sp-blue',vendedor:'sp-amber',marketing:'sp-purple',trafego:'sp-blue',financeiro:'sp-green'};
+
+function renderEquipe(){
+  var tb = document.getElementById('equipeTbody');
+  if(!tb) return;
+  tb.innerHTML = equipe.map(function(u){
+    var avatarColors = {admin:'var(--primary)',gestor:'var(--blue)',vendedor:'var(--amber)',marketing:'var(--purple)',trafego:'var(--blue)',financeiro:'var(--green)'};
+    var bg = avatarColors[u.funcao]||'var(--primary)';
+    return '<tr>'+
+      '<td><div style="display:flex;align-items:center;gap:10px">'+
+        '<div style="width:32px;height:32px;border-radius:50%;background:'+bg+';opacity:.15;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative">'+
+        '<div style="position:absolute;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:'+bg+'">'+u.initials+'</div></div>'+
+        '<div style="font-weight:500;color:var(--text)">'+u.nome+'</div></div></td>'+
+      '<td><span style="font-size:12px;color:var(--text-muted)">'+u.email+'</span></td>'+
+      '<td><span class="status-pill '+(FUNCAO_COLORS[u.funcao]||'sp-blue')+'">'+FUNCAO_LABELS[u.funcao]+'</span></td>'+
+      '<td><span style="font-size:12px;color:var(--text-2)">'+u.area+'</span></td>'+
+      '<td><span class="status-pill sp-green">Ativo</span></td>'+
+      '<td><div class="td-actions">'+
+        (u.funcao!=='admin'?'<button class="btn btn-outline btn-xs" onclick="removeUsuario('+u.id+')">Remover</button>':'')+
+      '</div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function saveUsuario(){
+  var nome=document.getElementById('us-nome').value.trim();
+  var email=document.getElementById('us-email').value.trim();
+  if(!nome||!email){alert('Preencha nome e e-mail');return;}
+  var newId=equipe.length?Math.max.apply(null,equipe.map(function(u){return u.id;}))+1:1;
+  equipe.push({id:newId,nome:nome,email:email,funcao:document.getElementById('us-funcao').value,area:document.getElementById('us-area').value,status:'ativo',initials:nome.charAt(0).toUpperCase()});
+  saveAll(); closeModal('modal-usuario'); renderEquipe();
+}
+
+function removeUsuario(id){
+  if(!confirm('Remover usuário?')) return;
+  equipe=equipe.filter(function(u){return u.id!==id;});
+  saveAll(); renderEquipe();
+}
+
+/* ── FONTES ── */
+function renderFontes(){
+  var body = document.getElementById('fontesBody');
+  if(!body) return;
+  body.innerHTML = fontes.map(function(f){
+    return '<div class="source-row">'+
+      '<div class="source-icon" style="background:'+f.cor+'22;font-size:18px">'+f.emoji+'</div>'+
+      '<div class="source-name">'+f.nome+'</div>'+
+      '<div class="source-count">'+f.count+' leads</div>'+
+      '<div style="width:8px;height:8px;border-radius:50%;background:'+f.cor+'"></div>'+
+      '<button class="btn btn-ghost btn-xs" onclick="deleteFonte('+f.id+')" style="color:var(--red)">×</button>'+
+    '</div>';
+  }).join('');
+}
+
+function saveFonte(){
+  var nome=document.getElementById('fo-nome').value.trim();
+  if(!nome){alert('Informe o nome da fonte');return;}
+  var newId=fontes.length?Math.max.apply(null,fontes.map(function(f){return f.id;}))+1:1;
+  fontes.push({id:newId,nome:nome,emoji:document.getElementById('fo-emoji').value||'📌',cor:document.getElementById('fo-cor').value,count:0});
+  saveAll(); closeModal('modal-fonte'); renderFontes();
+}
+
+function deleteFonte(id){
+  fontes=fontes.filter(function(f){return f.id!==id;});
+  saveAll(); renderFontes();
+}
+
+/* ── STAGES ── */
+function renderStages(){
+  var body = document.getElementById('stagesBody');
+  if(!body) return;
+  var tipoLabel={aberto:'Aberto',ganho:'✓ Ganho',perdido:'✕ Perdido'};
+  var tipoCss={aberto:'sp-blue',ganho:'sp-green',perdido:'sp-red'};
+  body.innerHTML = stages.map(function(s,i){
+    return '<div class="stage-row" data-id="'+s.id+'">'+
+      '<span class="stage-handle">⠿</span>'+
+      '<div class="color-dot" style="background:'+s.cor+';width:14px;height:14px;border-radius:50%"></div>'+
+      '<input class="stage-name-input" value="'+s.nome+'" onblur="updateStageName('+s.id+', this.value)">'+
+      '<span class="status-pill '+tipoCss[s.tipo]+'" style="font-size:11px">'+tipoLabel[s.tipo]+'</span>'+
+      (s.tipo==='aberto'?'<button class="btn btn-ghost btn-xs" onclick="deleteStage('+s.id+')" style="color:var(--red);margin-left:auto">×</button>':'')+
+    '</div>';
+  }).join('');
+
+  // motivos
+  var mb = document.getElementById('motivosBody');
+  if(mb) mb.innerHTML = motivos.map(function(m,i){
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">'+
+      '<span style="font-size:13px;color:var(--text-2)">'+m+'</span>'+
+      '<button class="btn btn-ghost btn-xs" onclick="deleteMotivo('+i+')" style="color:var(--red)">×</button>'+
+    '</div>';
+  }).join('');
+}
+
+function updateStageName(id, val){
+  var s=stages.find(function(s){return s.id===id;});
+  if(s&&val.trim()) s.nome=val.trim();
+  saveAll();
+}
+
+function saveStage(){
+  var nome=document.getElementById('st-nome').value.trim();
+  if(!nome){alert('Informe o nome da etapa');return;}
+  var newId=stages.length?Math.max.apply(null,stages.map(function(s){return s.id;}))+1:1;
+  stages.splice(stages.length-2,0,{id:newId,nome:nome,cor:document.getElementById('st-cor').value,tipo:document.getElementById('st-tipo').value});
+  saveAll(); closeModal('modal-status-lead'); renderStages();
+}
+
+function deleteStage(id){
+  stages=stages.filter(function(s){return s.id!==id;});
+  saveAll(); renderStages();
+}
+
+function deleteMotivo(i){
+  motivos.splice(i,1);
+  saveAll(); renderStages();
+}
+
+/* ── INIT ── */
+saveAll();
+
+// Read tab from URL
+(function(){
+  var params = new URLSearchParams(window.location.search);
+  var tab = params.get('tab');
+  if(tab){
+    var btn = document.querySelector('.sn-item[onclick*="\''+tab+'\'"]');
+    if(btn) btn.click();
+    else {
+      var first = document.querySelector('.sn-item');
+      if(first) first.click();
+    }
+  }
+})();
+</script>
+<script src="shared.js"></script>
+<script>renderSidebar('config');</script>
+</body>
+</html>

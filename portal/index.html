@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal — VS Plataforma</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1A1A1A;
+  --surface:#212121;
+  --surface-2:#272727;
+  --surface-3:#2E2E2E;
+  --border:rgba(255,255,255,0.07);
+  --border-h:rgba(46,125,88,0.35);
+  --cream:#EAF0EB;
+  --cream-dim:rgba(234,240,235,0.55);
+  --cream-faint:rgba(234,240,235,0.06);
+  --gold:#2E7D58;
+  --gold-dim:rgba(46,125,88,0.16);
+  --gold-faint:rgba(46,125,88,0.07);
+  --gris:#8C8C8C;
+  --gris-dim:rgba(140,140,140,0.15);
+  --danger:#C84B4B;
+  --danger-dim:rgba(200,75,75,0.14);
+  --success:#4B8C6A;
+  --success-dim:rgba(75,140,106,0.14);
+  --blue:#4B7BA8;
+  --blue-dim:rgba(75,123,168,0.14);
+  --purple:#7B6DC9;
+  --purple-dim:rgba(123,109,201,0.14);
+  --amber:#C97C4B;
+  --sidebar-w:224px;
+  --topbar-h:52px;
+  --font-d:'Cormorant Garamond',Georgia,serif;
+  --font-ui:'DM Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:var(--font-ui);font-size:13.5px;overflow:hidden;}
+
+/* ═══ TOP BAR ═══ */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:var(--topbar-h);
+  background:rgba(21,21,21,0.97);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;gap:14px;
+}
+
+.tb-brand{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.tb-mark{
+  width:27px;height:27px;border-radius:6px;background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-d);font-weight:600;font-size:13px;color:#0D0D0D;flex-shrink:0;
+}
+.tb-agency{font-family:var(--font-d);font-size:15px;font-weight:400;color:var(--cream-dim);}
+.tb-sep{color:var(--border);margin:0 4px;font-size:18px;}
+.tb-client{font-family:var(--font-d);font-size:15px;font-weight:400;color:var(--cream);}
+
+/* WORKSPACE SWITCHER */
+.ws-switcher{
+  display:flex;align-items:center;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:28px;
+  padding:4px;gap:2px;
+}
+.ws-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 15px;border-radius:22px;
+  font-size:12.5px;font-family:var(--font-ui);
+  cursor:pointer;transition:all .2s ease;
+  color:rgba(245,240,232,0.38);border:none;background:transparent;
+  position:relative;white-space:nowrap;
+}
+.ws-btn svg{width:13px;height:13px;opacity:.45;flex-shrink:0;transition:opacity .2s;}
+.ws-btn.active{background:var(--gold);color:#0D0D0D;font-weight:500;}
+.ws-btn.active svg{opacity:1;}
+.ws-btn:not(.active):hover{color:var(--cream-dim);}
+.ws-btn:not(.active):hover svg{opacity:.65;}
+.notif-dot{
+  position:absolute;top:3px;right:9px;
+  width:6px;height:6px;border-radius:50%;background:#EB5757;
+  border:1.5px solid var(--surface-2);
+}
+
+/* Top right */
+.tb-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.tb-icon-btn{
+  width:30px;height:30px;border-radius:6px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--gris);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all .15s;position:relative;
+}
+.tb-icon-btn:hover{border-color:var(--border-h);color:var(--gold);}
+.notif-badge{
+  position:absolute;top:-3px;right:-3px;width:13px;height:13px;
+  border-radius:50%;background:var(--gold);color:#0D0D0D;
+  font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid var(--bg);
+}
+.tb-avatar{
+  width:28px;height:28px;border-radius:50%;
+  background:var(--gold-dim);border:1.5px solid rgba(46,125,88,0.3);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--gold);cursor:pointer;font-weight:500;
+  position:relative;
+}
+.av-menu{
+  position:absolute;top:calc(100% + 7px);right:0;
+  background:var(--surface);border:1px solid var(--border);border-radius:8px;
+  padding:5px;min-width:170px;display:none;z-index:300;
+  box-shadow:0 10px 30px rgba(0,0,0,0.45);
+}
+.av-menu.open{display:block;}
+.av-item{
+  display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:5px;
+  font-size:12.5px;color:var(--cream-dim);cursor:pointer;transition:all .12s;
+}
+.av-item:hover{background:var(--cream-faint);color:var(--cream);}
+.av-item.danger{color:#EB5757;}
+.av-item.danger:hover{background:var(--danger-dim);}
+.av-sep{height:1px;background:var(--border);margin:3px 0;}
+
+/* ═══ LAYOUT ═══ */
+.portal-body{
+  display:flex;height:100vh;
+  padding-top:var(--topbar-h);
+  overflow:hidden;
+}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sb-scroll{flex:1;overflow-y:auto;padding:12px 9px;}
+.sb-scroll::-webkit-scrollbar{width:2px;}
+.sb-scroll::-webkit-scrollbar-thumb{background:var(--surface-3);}
+.sb-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gris);padding:0 11px;margin:14px 0 4px;}
+.sb-label:first-child{margin-top:4px;}
+.sb-item{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 11px;border-radius:6px;
+  color:rgba(245,240,232,0.38);font-size:13px;
+  cursor:pointer;transition:all .14s;margin-bottom:1px;text-decoration:none;
+}
+.sb-item:hover{background:var(--cream-faint);color:var(--cream-dim);}
+.sb-item.active{background:var(--gold-dim);color:var(--gold);}
+.sb-item svg{width:14px;height:14px;opacity:.45;flex-shrink:0;transition:opacity .14s;}
+.sb-item.active svg{opacity:1;}
+.sb-item.locked{opacity:.3;cursor:not-allowed;pointer-events:none;}
+.sb-badge{margin-left:auto;background:var(--gold);color:#0D0D0D;border-radius:9px;padding:1px 6px;font-size:10px;font-weight:600;}
+.sb-badge-red{margin-left:auto;background:var(--danger);color:#fff;border-radius:9px;padding:1px 6px;font-size:10px;font-weight:600;}
+.sb-dot{width:7px;height:7px;border-radius:50%;margin-left:auto;flex-shrink:0;}
+.dot-green{background:#6FCF97;animation:dotPulse 2s infinite;}
+.dot-gold{background:var(--gold);animation:dotPulse 2s infinite;}
+.dot-pending{background:var(--surface-3);border:1px solid var(--gris);}
+@keyframes dotPulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+.sb-footer{padding:12px 14px;border-top:1px solid var(--border);flex-shrink:0;}
+.sb-user{display:flex;align-items:center;gap:8px;}
+.sb-av{width:27px;height:27px;border-radius:50%;background:var(--gold-dim);border:1px solid rgba(46,125,88,0.25);display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--gold);flex-shrink:0;}
+.sb-env-tag{font-size:10px;letter-spacing:0.06em;text-transform:uppercase;padding:2px 7px;border-radius:9px;margin-top:3px;display:inline-flex;}
+.tag-agencia{background:var(--gold-dim);color:var(--gold);}
+.tag-comercial{background:var(--success-dim);color:#6FCF97;}
+
+/* ═══ MAIN ═══ */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.main::-webkit-scrollbar{width:3px;}
+.main::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:2px;}
+
+/* ═══ PANELS ═══ */
+.ws-panel{display:none;flex:1;flex-direction:column;}
+.ws-panel.active{display:flex;}
+.ws-panel{animation:panelIn .22s ease both;}
+@keyframes panelIn{from{opacity:0;transform:translateX(6px)}to{opacity:1;transform:translateX(0)}}
+
+/* PANEL TOPBAR */
+.panel-topbar{
+  position:sticky;top:0;z-index:50;
+  background:rgba(26,26,26,0.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:11px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-shrink:0;
+}
+.panel-title{font-family:var(--font-d);font-size:20px;font-weight:300;color:var(--cream);}
+.panel-title em{color:var(--gold);font-style:italic;}
+.btn-ghost{padding:5px 12px;border-radius:6px;font-size:12px;font-family:var(--font-ui);border:1px solid var(--border);background:transparent;color:var(--cream-dim);cursor:pointer;transition:all .14s;display:inline-flex;align-items:center;gap:5px;text-decoration:none;}
+.btn-ghost:hover{border-color:var(--border-h);color:var(--gold);}
+.btn-gold{padding:6px 13px;border-radius:6px;font-size:12px;font-family:var(--font-ui);border:none;background:var(--gold);color:#0D0D0D;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:5px;transition:opacity .14s;text-decoration:none;}
+.btn-gold:hover{opacity:.85;}
+
+/* CONTENT */
+.pcontent{padding:22px 26px 48px;flex:1;}
+.pcontent>*{animation:fadeUp .28s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══ AGENCIA PANEL ═══ */
+
+/* HERO BANNER */
+.hero{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:24px 28px;margin-bottom:20px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-50px;right:-50px;
+  width:260px;height:260px;
+  background:radial-gradient(circle,rgba(46,125,88,0.08) 0%,transparent 65%);
+  pointer-events:none;
+}
+.hero::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(46,125,88,0.25),transparent);
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  background:var(--gold-dim);border:1px solid rgba(46,125,88,0.2);
+  color:var(--gold);font-size:10px;font-weight:500;letter-spacing:0.1em;
+  text-transform:uppercase;padding:3px 10px;border-radius:18px;margin-bottom:12px;
+}
+.hero-pulse{width:5px;height:5px;background:var(--gold);border-radius:50%;animation:dotPulse 2s infinite;}
+.hero-title{font-family:var(--font-d);font-size:clamp(24px,3vw,36px);font-weight:300;color:var(--cream);line-height:1.1;margin-bottom:7px;}
+.hero-title em{color:var(--gold);font-style:italic;}
+.hero-sub{font-size:12.5px;color:var(--gris);max-width:480px;line-height:1.7;font-weight:300;}
+.hero-meta{display:flex;gap:0;margin-top:18px;border:1px solid var(--border);border-radius:9px;overflow:hidden;width:fit-content;}
+.hero-stat{padding:12px 20px;border-right:1px solid var(--border);text-align:center;}
+.hero-stat:last-child{border-right:none;}
+.hs-n{font-family:var(--font-d);font-size:20px;font-weight:300;color:var(--gold);line-height:1;}
+.hs-l{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em;margin-top:3px;}
+
+/* STAGES */
+.stages-track{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:20px 24px;margin-bottom:20px;
+}
+.st-title{font-family:var(--font-d);font-size:14.5px;font-weight:400;color:var(--cream);margin-bottom:18px;}
+.st-steps{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:4px;}
+.st-step{flex:1;text-align:center;position:relative;min-width:90px;cursor:pointer;}
+.st-step:not(:last-child)::after{
+  content:'';position:absolute;top:13px;left:calc(50% + 18px);right:calc(-50% + 18px);
+  height:1.5px;background:rgba(255,255,255,0.07);z-index:0;
+}
+.st-step.done:not(:last-child)::after{background:var(--success);}
+.st-step.active:not(:last-child)::after{background:linear-gradient(90deg,var(--gold),rgba(255,255,255,0.07));}
+.st-dot{
+  width:26px;height:26px;border-radius:50%;margin:0 auto 7px;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;font-size:10.5px;font-weight:600;
+  transition:all .3s;
+}
+.st-dot.done{background:var(--success);color:#fff;border:2px solid var(--success);}
+.st-dot.active{background:var(--gold);color:#0D0D0D;border:2px solid var(--gold);box-shadow:0 0 12px rgba(46,125,88,0.35);}
+.st-dot.pending{background:var(--surface-3);color:var(--gris);border:2px solid rgba(255,255,255,0.08);}
+.st-label{font-size:10.5px;color:var(--gris);line-height:1.35;}
+.st-step.done .st-label{color:var(--success);}
+.st-step.active .st-label{color:var(--gold);font-weight:500;}
+
+/* NEXT ACTION */
+.next-action{
+  background:var(--surface);border:1px solid rgba(46,125,88,0.18);
+  border-radius:10px;padding:16px 20px;margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+}
+.na-tag{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:6px;}
+.na-title{font-family:var(--font-d);font-size:17px;font-weight:400;color:var(--cream);margin-bottom:3px;}
+.na-desc{font-size:12px;color:var(--gris);line-height:1.6;}
+
+/* CARDS GRID */
+.cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px;}
+.action-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:18px 20px;cursor:pointer;
+  transition:border-color .18s,transform .14s;
+  position:relative;overflow:hidden;text-decoration:none;display:block;
+}
+.action-card:hover{border-color:rgba(46,125,88,0.25);transform:translateY(-1px);}
+.action-card.locked{opacity:.35;cursor:not-allowed;pointer-events:none;}
+.action-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--ac-c,transparent);}
+.ac-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:16px;}
+.ac-title{font-family:var(--font-d);font-size:16px;font-weight:400;color:var(--cream);margin-bottom:4px;}
+.ac-desc{font-size:12px;color:var(--gris);line-height:1.6;margin-bottom:12px;}
+.ac-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 9px;border-radius:4px;font-weight:500;}
+.acs-done{background:var(--success-dim);color:#7fcfa8;}
+.acs-active{background:var(--gold-dim);color:var(--gold);}
+.acs-pending{background:var(--surface-3);color:var(--gris);}
+
+/* TWO COL */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* CARD BOX */
+.pbox{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.pbox-title{font-family:var(--font-d);font-size:14.5px;font-weight:400;color:var(--cream);margin-bottom:13px;}
+
+/* CHECKLIST */
+.cl-item{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+  cursor:pointer;
+}
+.cl-item:last-child{border-bottom:none;}
+.cl-check{
+  width:16px;height:16px;border-radius:3.5px;flex-shrink:0;margin-top:1px;
+  border:1.5px solid rgba(255,255,255,0.13);display:flex;align-items:center;justify-content:center;
+  transition:all .18s;
+}
+.cl-item.done .cl-check{background:var(--gold);border-color:var(--gold);}
+.cl-item.done .cl-text{color:var(--gris);text-decoration:line-through;}
+.cl-text{font-size:12.5px;color:var(--cream-dim);line-height:1.5;}
+.cl-sub{font-size:11px;color:var(--gris);margin-top:1px;}
+
+/* DOC LIST */
+.doc-item{
+  background:var(--surface-2);border:1px solid var(--border);
+  border-radius:7px;padding:10px 12px;
+  display:flex;align-items:center;gap:10px;margin-bottom:7px;
+  cursor:pointer;transition:border-color .14s;
+}
+.doc-item:last-child{margin-bottom:0;}
+.doc-item:hover{border-color:rgba(46,125,88,0.22);}
+.doc-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.doc-name{font-size:12.5px;color:var(--cream);font-weight:400;}
+.doc-meta{font-size:11px;color:var(--gris);margin-top:1px;}
+.doc-arrow{margin-left:auto;font-size:12px;color:var(--gris);}
+
+/* ACTIVITY */
+.act-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.act-item:last-child{border-bottom:none;}
+.act-dot-col{display:flex;flex-direction:column;align-items:center;padding-top:2px;}
+.act-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+.act-line{flex:1;width:1px;background:rgba(255,255,255,0.05);margin-top:4px;}
+.act-text{font-size:12px;color:var(--cream-dim);line-height:1.5;}
+.act-date{font-size:11px;color:var(--gris);margin-top:2px;}
+
+/* ═══ COMERCIAL PANEL ═══ */
+
+/* Sub-tabs */
+.sub-tabs{
+  display:flex;align-items:center;gap:1px;
+  border-bottom:1px solid var(--border);
+  padding:0 26px;background:var(--surface);
+  flex-shrink:0;
+}
+.sub-tab{
+  padding:11px 14px;font-size:12.5px;color:var(--gris);
+  cursor:pointer;transition:all .14s;border-bottom:2px solid transparent;
+  margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px;
+}
+.sub-tab:hover{color:var(--cream-dim);}
+.sub-tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.sub-tab svg{width:13px;height:13px;opacity:.55;}
+.sub-tab.active svg{opacity:1;}
+.sub-tab-badge{background:var(--gold);color:#0D0D0D;border-radius:9px;padding:0px 6px;font-size:9.5px;font-weight:600;margin-left:2px;}
+.stab-content{display:none;flex:1;overflow-y:auto;}
+.stab-content::-webkit-scrollbar{width:3px;}
+.stab-content::-webkit-scrollbar-thumb{background:var(--surface-3);}
+.stab-content.active{display:block;}
+
+/* KPI ROW */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px;}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px 16px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kpi-c,transparent);}
+.kpi-label{font-size:10.5px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em;margin-bottom:7px;}
+.kpi-val{font-family:var(--font-d);font-size:28px;font-weight:300;color:var(--cream);line-height:1;}
+.kpi-delta{font-size:11px;margin-top:5px;}
+.delta-up{color:#6FCF97;}.delta-down{color:#EB5757;}.delta-n{color:var(--gris);}
+.kpi:nth-child(1){animation-delay:.03s}.kpi:nth-child(2){animation-delay:.06s}.kpi:nth-child(3){animation-delay:.09s}.kpi:nth-child(4){animation-delay:.12s}
+
+/* PIPELINE MINI */
+.pm-title{font-family:var(--font-d);font-size:14.5px;font-weight:400;color:var(--cream);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.pm-stages{display:flex;flex-direction:column;gap:8px;}
+.pm-row{display:flex;align-items:center;gap:9px;}
+.pm-label{font-size:12px;color:var(--cream-dim);width:130px;flex-shrink:0;}
+.pm-bar-wrap{flex:1;height:4px;background:var(--surface-3);border-radius:2px;overflow:hidden;}
+.pm-bar{height:100%;border-radius:2px;transition:width .8s cubic-bezier(.22,.68,0,1.2);}
+.pm-n{font-size:11.5px;color:var(--gris);width:20px;text-align:right;flex-shrink:0;}
+
+/* PRODUCT TABLE */
+.pt-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.pt-row:last-child{border-bottom:none;}
+.pt-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.pt-name{flex:1;font-size:12.5px;color:var(--cream-dim);}
+.pt-bar-wrap{width:72px;height:3.5px;background:var(--surface-3);border-radius:2px;overflow:hidden;}
+.pt-bar{height:100%;border-radius:2px;}
+.pt-val{font-size:11.5px;color:var(--gris);width:22px;text-align:right;}
+
+/* MEETINGS */
+.meet-card{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:9px 12px;display:flex;align-items:center;gap:10px;margin-bottom:7px;cursor:pointer;transition:all .14s;}
+.meet-card:last-child{margin-bottom:0;}
+.meet-card:hover{border-color:var(--border-h);}
+.meet-time{font-family:var(--font-d);font-size:17px;font-weight:300;color:var(--gold);text-align:center;width:33px;flex-shrink:0;line-height:1;}
+.meet-sub{font-size:9.5px;color:var(--gris);text-align:center;}
+.meet-name{font-size:12.5px;color:var(--cream);}
+.meet-prod{font-size:11px;color:var(--gris);}
+.meet-tag{font-size:10.5px;padding:2px 7px;border-radius:4px;flex-shrink:0;margin-left:auto;}
+.mt-ok{background:var(--success-dim);color:#6FCF97;}
+.mt-warn{background:var(--gold-dim);color:var(--gold);}
+.mt-bad{background:var(--danger-dim);color:#EB5757;}
+
+/* INBOX PREVIEW */
+.ip-item{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;transition:all .14s;margin-bottom:6px;}
+.ip-item:last-child{margin-bottom:0;}
+.ip-item:hover{border-color:var(--border-h);}
+.ip-av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:500;flex-shrink:0;}
+.ip-name{font-size:12px;color:var(--cream);display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;}
+.ip-time{font-size:10.5px;color:var(--gris);}
+.ip-prev{font-size:11px;color:var(--gris);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ip-unread{width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:3px;}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:rgba(46,125,88,0.12);border-radius:2px;}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="tb-brand">
+    <div class="tb-mark" id="tbMark">V</div>
+    <span class="tb-agency">VS Marketing</span>
+    <span class="tb-sep">/</span>
+    <span class="tb-client" id="tbClientName">Carregando...</span>
+  </div>
+
+  <!-- WORKSPACE SWITCHER -->
+  <div class="ws-switcher">
+    <button class="ws-btn active" id="btn-agencia" onclick="switchEnv('agencia')">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M13 13V5l-5-3-5 3v8h3.5V9h3v4H13z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Área do Cliente
+    </button>
+    <button class="ws-btn" id="btn-comercial" onclick="switchEnv('comercial')">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="3" height="9" rx="1" fill="currentColor"/><rect x="6" y="6" width="3" height="7" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="11" rx="1" fill="currentColor"/></svg>
+      Comercial
+      <div class="notif-dot"></div>
+    </button>
+  </div>
+
+  <div class="tb-right">
+    <button class="tb-icon-btn" title="Notificações">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2a4 4 0 014 4v3l1 2H3l1-2V6a4 4 0 014-4z" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 12.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <div class="notif-badge">3</div>
+    </button>
+    <div class="tb-avatar" id="tbAvatar" onclick="toggleAvMenu()">
+      <span id="tbAvatarInitials">--</span>
+      <div class="av-menu" id="avMenu">
+        <div class="av-item">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.2"/><path d="M2 13.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span id="avMenuName">Usuário</span>
+        </div>
+        <div class="av-sep"></div>
+        <div class="av-item danger" onclick="window.location.href='../login.html'">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M6 14H3a1 1 0 01-1-1V3a1 1 0 011-1h3M10 11l4-4-4-4M14 8H6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Sair
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PORTAL BODY -->
+<div class="portal-body">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-scroll">
+
+      <!-- AGENCIA NAV -->
+      <div id="nav-agencia">
+        <div class="sb-label">Projeto</div>
+        <div class="sb-item active" id="navAg-overview" onclick="setNavActive('agencia','navAg-overview')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".4"/></svg>
+          Visão geral
+          <div class="sb-dot dot-gold"></div>
+        </div>
+        <div class="sb-item" id="navAg-tarefas" onclick="setNavActive('agencia','navAg-tarefas')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tarefas
+          <span class="sb-badge-red">3</span>
+        </div>
+        <div class="sb-item" id="navAg-docs" onclick="setNavActive('agencia','navAg-docs')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 2v4h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Documentos
+        </div>
+        <div class="sb-item" id="navAg-hist" onclick="setNavActive('agencia','navAg-hist')">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v4l2.5 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Histórico
+        </div>
+        <div class="sb-label">Etapas</div>
+        <a href="onboarding.html" class="sb-item" id="navAg-onboarding">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13.5c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Onboarding
+          <div class="sb-dot dot-green"></div>
+        </a>
+        <a href="conteudo.html" class="sb-item" id="navAg-conteudo">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 3h10M3 6h7M3 9h10M3 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Planner de Conteúdo
+          <div class="sb-dot dot-gold"></div>
+        </a>
+        <a href="trafego.html" class="sb-item" id="navAg-trafego">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tráfego Pago
+          <div class="sb-dot dot-gold"></div>
+        </a>
+        <a href="landing.html" class="sb-item locked" id="navAg-landing">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M3 13V7l5-5 5 5v6M6 13v-4h4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Landing Page
+          <div class="sb-dot dot-pending"></div>
+        </a>
+        <div class="sb-label">Relatórios</div>
+        <div class="sb-item" id="navAg-relatorio" onclick="setNavActive('agencia','navAg-relatorio')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 10V8M8 10V6M11 10V4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Performance
+          <span class="sb-badge">Novo</span>
+        </div>
+      </div>
+
+      <!-- COMERCIAL NAV -->
+      <div id="nav-comercial" style="display:none;">
+        <div class="sb-label">Comercial</div>
+        <div class="sb-item active" id="navCom-dashboard" onclick="setNavActive('comercial','navCom-dashboard');showSubTab('dashboard')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/></svg>
+          Dashboard
+        </div>
+        <div class="sb-item" id="navCom-pipeline" onclick="setNavActive('comercial','navCom-pipeline');showSubTab('pipeline')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="3" height="9" rx="1" fill="currentColor"/><rect x="6" y="6" width="3" height="7" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="11" rx="1" fill="currentColor"/></svg>
+          Pipelines
+        </div>
+        <div class="sb-item" id="navCom-leads" onclick="setNavActive('comercial','navCom-leads')">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Leads e contatos
+        </div>
+        <div class="sb-label">Comunicação</div>
+        <div class="sb-item" id="navCom-inbox" onclick="setNavActive('comercial','navCom-inbox');showSubTab('inbox')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Inbox
+          <span class="sb-badge">5</span>
+        </div>
+        <div class="sb-label">Sistema</div>
+        <div class="sb-item" id="navCom-integracoes" onclick="setNavActive('comercial','navCom-integracoes')">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="5" cy="11" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="5" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="11" cy="11" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M7 11h2M8 9V7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Integrações
+        </div>
+        <div class="sb-item" id="navCom-config" onclick="setNavActive('comercial','navCom-config');showSubTab('config')">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Configurações
+        </div>
+      </div>
+
+    </div>
+
+    <div class="sb-footer">
+      <div class="sb-user">
+        <div class="sb-av" id="sbAv">--</div>
+        <div>
+          <div style="font-size:12px;color:var(--cream);" id="sbUserName">Usuário</div>
+          <div class="sb-env-tag tag-agencia" id="sb-env-tag">Área do Cliente</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════ -->
+    <!-- PAINEL 1 — ÁREA DO CLIENTE         -->
+    <!-- ══════════════════════════════════ -->
+    <div class="ws-panel active" id="panel-agencia">
+      <div class="panel-topbar">
+        <div class="panel-title">Visão geral <em>do projeto</em></div>
+        <div style="display:flex;gap:8px;">
+          <a href="#" class="btn-ghost">
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 10.5l3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            Buscar
+          </a>
+        </div>
+      </div>
+
+      <div class="pcontent">
+
+        <!-- HERO -->
+        <div class="hero">
+          <div class="hero-eyebrow"><span class="hero-pulse"></span>Projeto em andamento</div>
+          <h1 class="hero-title">Olá, <em id="heroName">Cliente.</em> Seu projeto está em dia.</h1>
+          <p class="hero-sub">Aqui você acompanha as etapas, acessa entregáveis e fica por dentro de tudo que está sendo construído para a sua empresa.</p>
+          <div class="hero-meta">
+            <div class="hero-stat"><div class="hs-n">2</div><div class="hs-l">Etapas ativas</div></div>
+            <div class="hero-stat"><div class="hs-n">1</div><div class="hs-l">Concluída</div></div>
+            <div class="hero-stat"><div class="hs-n">2</div><div class="hs-l">Aguardando</div></div>
+            <div class="hero-stat"><div class="hs-n">40%</div><div class="hs-l">Concluído</div></div>
+          </div>
+        </div>
+
+        <!-- STAGES -->
+        <div class="stages-track">
+          <div class="st-title">Jornada do Projeto</div>
+          <div class="st-steps">
+            <div class="st-step done" onclick="window.location.href='onboarding.html'">
+              <div class="st-dot done">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 4-4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="st-label">Onboarding<br>& Extração</div>
+            </div>
+            <div class="st-step active" onclick="window.location.href='conteudo.html'">
+              <div class="st-dot active">2</div>
+              <div class="st-label">Conteúdo<br>+ Tráfego</div>
+            </div>
+            <div class="st-step pending">
+              <div class="st-dot pending">3</div>
+              <div class="st-label">Landing Page</div>
+            </div>
+            <div class="st-step pending">
+              <div class="st-dot pending">4</div>
+              <div class="st-label">CRM<br>Comercial</div>
+            </div>
+            <div class="st-step pending">
+              <div class="st-dot pending">5</div>
+              <div class="st-label">Automação<br>& Ativo</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PRÓXIMA AÇÃO -->
+        <div class="next-action">
+          <div>
+            <div class="na-tag">✦ Ação necessária</div>
+            <div class="na-title">Aprovação do Planner de Conteúdo</div>
+            <div class="na-desc">O planner de março está pronto. Acesse, revise os posts e sinalize aprovação. A produção começa após.</div>
+          </div>
+          <a href="conteudo.html" class="btn-gold">Revisar agora →</a>
+        </div>
+
+        <!-- ACTION CARDS -->
+        <div class="cards-grid">
+          <a href="onboarding.html" class="action-card" style="--ac-c:var(--success)">
+            <div class="ac-icon" style="background:var(--success-dim);">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="#6FCF97" stroke-width="1.3"/><path d="M2.5 13.5c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="#6FCF97" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="ac-title">Onboarding & Extração</div>
+            <div class="ac-desc">Call de extração realizada. Briefing completo disponível para consulta.</div>
+            <span class="ac-tag acs-done">Concluído</span>
+          </a>
+
+          <a href="conteudo.html" class="action-card" style="--ac-c:var(--gold)">
+            <div class="ac-icon" style="background:var(--gold-dim);">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 3h10M3 6h7M3 9h10M3 12h5" stroke="var(--gold)" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="ac-title">Planner de Conteúdo</div>
+            <div class="ac-desc">Roteiros, scripts e legendas prontos para revisão e aprovação.</div>
+            <span class="ac-tag acs-active">Aguardando aprovação</span>
+          </a>
+
+          <a href="trafego.html" class="action-card" style="--ac-c:var(--blue)">
+            <div class="ac-icon" style="background:var(--blue-dim);">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="#4B7BA8" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="ac-title">Tráfego Pago</div>
+            <div class="ac-desc">Campanhas ativas. Veja os resultados e métricas das últimas campanhas.</div>
+            <span class="ac-tag acs-active">Campanhas ativas</span>
+          </a>
+
+          <a href="landing.html" class="action-card locked" style="--ac-c:var(--amber)">
+            <div class="ac-icon" style="background:rgba(201,124,75,0.1);">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3 13V7l5-5 5 5v6M6 13v-4h4v4" stroke="var(--amber)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="ac-title">Landing Page</div>
+            <div class="ac-desc">Página de captação de leads. Liberada após a etapa de conteúdo.</div>
+            <span class="ac-tag acs-pending">🔒 Bloqueado</span>
+          </a>
+        </div>
+
+        <!-- DOIS PAINÉIS -->
+        <div class="two-col">
+          <div class="pbox">
+            <div class="pbox-title">Checklist desta semana</div>
+            <div class="cl-item done" onclick="toggleCheck(this)">
+              <div class="cl-check">
+                <svg width="8" height="8" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 4-4" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><div class="cl-text">Enviar logo em alta resolução</div><div class="cl-sub">Necessário para os criativos</div></div>
+            </div>
+            <div class="cl-item done" onclick="toggleCheck(this)">
+              <div class="cl-check">
+                <svg width="8" height="8" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 4-4" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><div class="cl-text">Preencher Workbook de Extração</div><div class="cl-sub">Google Doc compartilhado</div></div>
+            </div>
+            <div class="cl-item" onclick="toggleCheck(this)">
+              <div class="cl-check"></div>
+              <div><div class="cl-text">Revisar planner de conteúdo</div><div class="cl-sub">32 posts de março para aprovação</div></div>
+            </div>
+            <div class="cl-item" onclick="toggleCheck(this)">
+              <div class="cl-check"></div>
+              <div><div class="cl-text">Gravar 10 posts "For You"</div><div class="cl-sub">Posts que você grava. Ver briefing.</div></div>
+            </div>
+            <div class="cl-item" onclick="toggleCheck(this)">
+              <div class="cl-check"></div>
+              <div><div class="cl-text">Validar acesso ao Gerenciador</div><div class="cl-sub">Necessário para subir campanhas</div></div>
+            </div>
+          </div>
+
+          <div class="pbox">
+            <div class="pbox-title">Documentos & Entregáveis</div>
+            <div class="doc-item">
+              <div class="doc-icon" style="background:var(--gold-dim);">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="var(--gold)" stroke-width="1.3"/></svg>
+              </div>
+              <div>
+                <div class="doc-name">Planner de Conteúdo — Março</div>
+                <div class="doc-meta">32 posts · Estratégia + Roteiros</div>
+              </div>
+              <span class="doc-arrow">→</span>
+            </div>
+            <div class="doc-item">
+              <div class="doc-icon" style="background:var(--blue-dim);">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#4B7BA8" stroke-width="1.3"/></svg>
+              </div>
+              <div>
+                <div class="doc-name">Relatório de Tráfego — Fev.</div>
+                <div class="doc-meta">Meta Ads · R$1.500 investido</div>
+              </div>
+              <span class="doc-arrow">↓</span>
+            </div>
+            <div class="doc-item">
+              <div class="doc-icon" style="background:var(--success-dim);">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#6FCF97" stroke-width="1.3"/></svg>
+              </div>
+              <div>
+                <div class="doc-name">Workbook de Extração</div>
+                <div class="doc-meta">Preenchido em 15/01/2026</div>
+              </div>
+              <span class="doc-arrow">→</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ATIVIDADE -->
+        <div class="pbox" style="margin-top:14px;">
+          <div class="pbox-title">Últimas atualizações</div>
+          <div class="act-item">
+            <div class="act-dot-col"><div class="act-dot" style="background:var(--gold);"></div><div class="act-line"></div></div>
+            <div><div class="act-text">Planner de Conteúdo — Março disponível para aprovação</div><div class="act-date">Hoje, 09:30</div></div>
+          </div>
+          <div class="act-item">
+            <div class="act-dot-col"><div class="act-dot" style="background:var(--blue);"></div><div class="act-line"></div></div>
+            <div><div class="act-text">Campanha de Meta Ads ativada · Orçamento R$1.500/mês</div><div class="act-date">Ontem, 09:15</div></div>
+          </div>
+          <div class="act-item">
+            <div class="act-dot-col"><div class="act-dot" style="background:var(--success);"></div></div>
+            <div><div class="act-text">Onboarding concluído · Workbook revisado e aprovado</div><div class="act-date">10/03/2026</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /panel-agencia -->
+
+
+    <!-- ══════════════════════════════════ -->
+    <!-- PAINEL 2 — COMERCIAL / CRM         -->
+    <!-- ══════════════════════════════════ -->
+    <div class="ws-panel" id="panel-comercial">
+
+      <!-- SUB-TABS -->
+      <div class="sub-tabs">
+        <div class="sub-tab active" id="stab-dashboard" onclick="showSubTab('dashboard')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/></svg>
+          Dashboard
+        </div>
+        <div class="sub-tab" id="stab-pipeline" onclick="showSubTab('pipeline')">
+          <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="3" height="9" rx="1" fill="currentColor"/><rect x="6" y="6" width="3" height="7" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="11" rx="1" fill="currentColor"/></svg>
+          Pipeline
+        </div>
+        <div class="sub-tab" id="stab-inbox" onclick="showSubTab('inbox')">
+          <svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Inbox
+          <span class="sub-tab-badge">5</span>
+        </div>
+        <div class="sub-tab" id="stab-config" onclick="showSubTab('config')">
+          <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Config.
+        </div>
+      </div>
+
+      <!-- TAB: DASHBOARD -->
+      <div class="stab-content active" id="sc-dashboard">
+        <div class="pcontent">
+
+          <div class="kpi-row">
+            <div class="kpi" style="--kpi-c:var(--gold);">
+              <div class="kpi-label">Leads no mês</div>
+              <div class="kpi-val">87</div>
+              <div class="kpi-delta delta-up">↑ 18% vs mês ant.</div>
+            </div>
+            <div class="kpi" style="--kpi-c:#4B8C6A;">
+              <div class="kpi-label">Vendas fechadas</div>
+              <div class="kpi-val" style="font-size:22px;">R$ 34.2k</div>
+              <div class="kpi-delta delta-up">↑ 11%</div>
+            </div>
+            <div class="kpi" style="--kpi-c:var(--gold);">
+              <div class="kpi-label">Conversão</div>
+              <div class="kpi-val">34%</div>
+              <div class="kpi-delta delta-up">↑ 4pp</div>
+            </div>
+            <div class="kpi" style="--kpi-c:var(--gris);">
+              <div class="kpi-label">Ticket médio</div>
+              <div class="kpi-val" style="font-size:22px;">R$ 1.140</div>
+              <div class="kpi-delta delta-n">= estável</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <div class="pbox" style="margin-bottom:14px;">
+                <div class="pm-title">
+                  Pipeline
+                  <a href="crm/pipeline_kanban.html" style="font-size:12px;color:var(--gold);text-decoration:none;font-family:var(--font-ui);font-weight:400;">Ver kanban →</a>
+                </div>
+                <div class="pm-stages">
+                  <div class="pm-row"><span class="pm-label">Novo lead</span><div class="pm-bar-wrap"><div class="pm-bar" style="width:0%;background:var(--gris);opacity:.5;" data-w="100"></div></div><span class="pm-n">28</span></div>
+                  <div class="pm-row"><span class="pm-label">Contato feito</span><div class="pm-bar-wrap"><div class="pm-bar" style="width:0%;background:var(--gold);" data-w="72"></div></div><span class="pm-n">21</span></div>
+                  <div class="pm-row"><span class="pm-label">Reunião agendada</span><div class="pm-bar-wrap"><div class="pm-bar" style="width:0%;background:var(--gold);" data-w="55"></div></div><span class="pm-n">16</span></div>
+                  <div class="pm-row"><span class="pm-label">Proposta enviada</span><div class="pm-bar-wrap"><div class="pm-bar" style="width:0%;background:var(--success);" data-w="42"></div></div><span class="pm-n">12</span></div>
+                  <div class="pm-row"><span class="pm-label">Fechado</span><div class="pm-bar-wrap"><div class="pm-bar" style="width:0%;background:var(--success);" data-w="14"></div></div><span class="pm-n" style="color:#6FCF97;">4</span></div>
+                </div>
+              </div>
+
+              <div class="pbox">
+                <div class="pbox-title">Leads por produto</div>
+                <div class="pt-row"><div class="pt-dot" style="background:var(--gold);"></div><span class="pt-name">Consulta de visagismo</span><div class="pt-bar-wrap"><div class="pt-bar" style="width:80%;background:var(--gold);"></div></div><span class="pt-val">32</span></div>
+                <div class="pt-row"><div class="pt-dot" style="background:var(--success);"></div><span class="pt-name">Transformação completa</span><div class="pt-bar-wrap"><div class="pt-bar" style="width:52%;background:var(--success);"></div></div><span class="pt-val">21</span></div>
+                <div class="pt-row"><div class="pt-dot" style="background:var(--blue);"></div><span class="pt-name">Colorimetria</span><div class="pt-bar-wrap"><div class="pt-bar" style="width:38%;background:var(--blue);"></div></div><span class="pt-val">15</span></div>
+                <div class="pt-row"><div class="pt-dot" style="background:var(--purple);"></div><span class="pt-name">Mentoria de imagem</span><div class="pt-bar-wrap"><div class="pt-bar" style="width:26%;background:var(--purple);"></div></div><span class="pt-val">11</span></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="pbox" style="margin-bottom:14px;">
+                <div class="pbox-title">Reuniões hoje</div>
+                <div class="meet-card" onclick="window.location.href='crm/lead_card.html'">
+                  <div><div class="meet-time">10</div><div class="meet-sub">:00</div></div>
+                  <div style="flex:1;min-width:0;"><div class="meet-name">Ana Lima</div><div class="meet-prod">Consulta visagismo</div></div>
+                  <span class="meet-tag mt-ok">Confirmada</span>
+                </div>
+                <div class="meet-card">
+                  <div><div class="meet-time">14</div><div class="meet-sub">:30</div></div>
+                  <div style="flex:1;min-width:0;"><div class="meet-name">Rodrigo Souza</div><div class="meet-prod">Transformação</div></div>
+                  <span class="meet-tag mt-warn">Pendente</span>
+                </div>
+                <div class="meet-card">
+                  <div><div class="meet-time">16</div><div class="meet-sub">:00</div></div>
+                  <div style="flex:1;min-width:0;"><div class="meet-name">Fernanda Dias</div><div class="meet-prod">Colorimetria</div></div>
+                  <span class="meet-tag mt-bad">No-show</span>
+                </div>
+              </div>
+
+              <div class="pbox">
+                <div class="pbox-title">Inbox — não lidos</div>
+                <div class="ip-item" onclick="window.location.href='crm/inbox.html'">
+                  <div class="ip-av" style="background:rgba(193,53,132,0.12);color:#C13584;">AL</div>
+                  <div style="flex:1;min-width:0;"><div class="ip-name">Ana Lima <span class="ip-time">agora</span></div><div class="ip-prev">Confirmo para amanhã às 10h 😊</div></div>
+                  <div class="ip-unread"></div>
+                </div>
+                <div class="ip-item" onclick="window.location.href='crm/inbox.html'">
+                  <div class="ip-av" style="background:rgba(37,211,102,0.1);color:#25D366;">RS</div>
+                  <div style="flex:1;min-width:0;"><div class="ip-name">Rodrigo Souza <span class="ip-time">14:20</span></div><div class="ip-prev">Pode me passar o valor?</div></div>
+                  <div class="ip-unread"></div>
+                </div>
+                <div class="ip-item" onclick="window.location.href='crm/inbox.html'">
+                  <div class="ip-av" style="background:var(--gris-dim);color:var(--gris);">CB</div>
+                  <div style="flex:1;min-width:0;"><div class="ip-name">Carla Borges <span class="ip-time">ontem</span></div><div class="ip-prev">Quero saber sobre colorimetria</div></div>
+                  <div class="ip-unread"></div>
+                </div>
+                <a href="crm/inbox.html" style="display:block;text-align:center;font-size:12px;color:var(--gold);margin-top:10px;text-decoration:none;">Ver inbox completo →</a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /sc-dashboard -->
+
+      <!-- TAB: PIPELINE -->
+      <div class="stab-content" id="sc-pipeline">
+        <div style="padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;">
+          <div style="font-family:var(--font-d);font-size:18px;font-weight:300;color:var(--cream-dim);">Pipeline Kanban completo</div>
+          <a href="crm/pipeline_kanban.html" class="btn-gold">Abrir Kanban →</a>
+        </div>
+      </div>
+
+      <!-- TAB: INBOX -->
+      <div class="stab-content" id="sc-inbox">
+        <div style="padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;">
+          <div style="font-family:var(--font-d);font-size:18px;font-weight:300;color:var(--cream-dim);">Inbox Unificado</div>
+          <a href="crm/inbox.html" class="btn-gold">Abrir Inbox →</a>
+        </div>
+      </div>
+
+      <!-- TAB: CONFIG -->
+      <div class="stab-content" id="sc-config">
+        <div style="padding:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:320px;">
+          <div style="font-family:var(--font-d);font-size:18px;font-weight:300;color:var(--cream-dim);">Configurações e Integrações</div>
+          <div style="display:flex;gap:10px;">
+            <a href="crm/configuracoes.html" class="btn-gold">Configurações →</a>
+            <a href="crm/integracoes.html" class="btn-ghost">Integrações →</a>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /panel-comercial -->
+
+  </main>
+</div>
+
+<script>
+// ── LOAD CLIENT DATA ──
+var client = {};
+try{ client = JSON.parse(localStorage.getItem('vs_portal_user')||'{}'); }catch(e){}
+var clientName = client.nome || 'Cliente';
+var clientInitials = clientName.split(' ').map(function(n){return n[0];}).join('').slice(0,2).toUpperCase();
+
+document.getElementById('heroName').textContent = clientName.split(' ')[0] + '.';
+document.getElementById('tbClientName').textContent = client.empresa || 'Portal do Cliente';
+document.getElementById('tbAvatarInitials').textContent = clientInitials;
+document.getElementById('sbAv').textContent = clientInitials;
+document.getElementById('sbUserName').textContent = clientName;
+document.getElementById('avMenuName').textContent = clientName;
+
+var agencyName = client.agency || 'VS Marketing';
+document.querySelector('.tb-agency').textContent = agencyName;
+var agencyInitial = agencyName.charAt(0).toUpperCase();
+document.getElementById('tbMark').textContent = agencyInitial;
+
+// ── WORKSPACE SWITCH ──
+function switchEnv(env){
+  document.getElementById('btn-agencia').classList.toggle('active', env==='agencia');
+  document.getElementById('btn-comercial').classList.toggle('active', env==='comercial');
+  document.getElementById('panel-agencia').classList.toggle('active', env==='agencia');
+  document.getElementById('panel-comercial').classList.toggle('active', env==='comercial');
+  document.getElementById('nav-agencia').style.display = env==='agencia' ? '' : 'none';
+  document.getElementById('nav-comercial').style.display = env==='comercial' ? '' : 'none';
+  var tag = document.getElementById('sb-env-tag');
+  if(env==='agencia'){
+    tag.textContent = 'Área do Cliente';
+    tag.className = 'sb-env-tag tag-agencia';
+  } else {
+    tag.textContent = 'Comercial';
+    tag.className = 'sb-env-tag tag-comercial';
+  }
+}
+
+// ── SUB TABS ──
+function showSubTab(tab){
+  document.querySelectorAll('.sub-tab').forEach(function(t){ t.classList.remove('active'); });
+  document.querySelectorAll('.stab-content').forEach(function(c){ c.classList.remove('active'); });
+  document.getElementById('stab-'+tab).classList.add('active');
+  document.getElementById('sc-'+tab).classList.add('active');
+}
+
+// ── SIDEBAR NAV ACTIVE ──
+function setNavActive(env, id){
+  document.querySelectorAll('#nav-'+env+' .sb-item').forEach(function(i){ i.classList.remove('active'); });
+  var el = document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+
+// ── CHECKLIST ──
+function toggleCheck(el){
+  el.classList.toggle('done');
+  var check = el.querySelector('.cl-check');
+  if(el.classList.contains('done')){
+    check.innerHTML = '<svg width="8" height="8" viewBox="0 0 10 10" fill="none"><path d="M2 5l2.5 2.5 4-4" stroke="#0D0D0D" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  } else {
+    check.innerHTML = '';
+  }
+}
+
+// ── AVATAR MENU ──
+function toggleAvMenu(){
+  document.getElementById('avMenu').classList.toggle('open');
+}
+document.addEventListener('click', function(e){
+  if(!e.target.closest('#tbAvatar')){
+    document.getElementById('avMenu').classList.remove('open');
+  }
+});
+
+// ── ANIMATE PIPELINE BARS ──
+function animatePipelineBars(){
+  document.querySelectorAll('.pm-bar').forEach(function(bar){
+    var w = bar.getAttribute('data-w') || '0';
+    setTimeout(function(){ bar.style.width = w + '%'; }, 200);
+  });
+}
+setTimeout(animatePipelineBars, 450);
+</script>
+</body>
+</html>

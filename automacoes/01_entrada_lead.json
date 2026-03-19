@@ -1,0 +1,177 @@
+{
+  "name": "01 · Entrada de Lead",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vs-lead-entrada",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-entrada",
+      "name": "Webhook — Entrada de Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [140, 300],
+      "webhookId": "vs-lead-entrada"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "nome",     "value": "={{ $json.body.nome || $json.body.name || $json.body.full_name || 'Sem nome' }}" },
+            { "name": "telefone", "value": "={{ $json.body.telefone || $json.body.phone || $json.body.whatsapp || '' }}" },
+            { "name": "email",    "value": "={{ $json.body.email || '' }}" },
+            { "name": "produto",  "value": "={{ $json.body.produto || $json.body.produto_interesse || 'Não informado' }}" },
+            { "name": "origem",   "value": "={{ $json.body.origem || $json.body.source || 'Formulário' }}" },
+            { "name": "mensagem", "value": "={{ $json.body.mensagem || $json.body.message || '' }}" },
+            { "name": "data_entrada", "value": "={{ new Date().toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}) }}" },
+            { "name": "pipeline_stage", "value": "Novo Lead" },
+            { "name": "temperatura", "value": "Warm" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-normalizar",
+      "name": "Normalizar Dados do Lead",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.telefone }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "node-check-telefone",
+      "name": "Tem telefone?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [580, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $json.nome }}",
+            "Telefone": "={{ $json.telefone }}",
+            "Email": "={{ $json.email }}",
+            "Produto": "={{ $json.produto }}",
+            "Origem": "={{ $json.origem }}",
+            "Mensagem": "={{ $json.mensagem }}",
+            "Data Entrada": "={{ $json.data_entrada }}",
+            "Etapa": "={{ $json.pipeline_stage }}",
+            "Temperatura": "={{ $json.temperatura }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-sheets",
+      "name": "Salvar no Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [800, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"template\",\n  \"template\": {\n    \"name\": \"boas_vindas_lead\",\n    \"language\": { \"code\": \"pt_BR\" },\n    \"components\": [\n      {\n        \"type\": \"body\",\n        \"parameters\": [\n          { \"type\": \"text\", \"text\": \"{{ $json.nome.split(' ')[0] }}\" },\n          { \"type\": \"text\", \"text\": \"{{ $json.produto }}\" }\n        ]\n      }\n    ]\n  }\n}",
+        "options": {}
+      },
+      "id": "node-whatsapp-boas-vindas",
+      "name": "WhatsApp — Boas-vindas",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [800, 360]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $env.SDR_WHATSAPP.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"🔔 *Novo lead entrou no CRM!*\\n\\n👤 Nome: {{ $json.nome }}\\n📱 Telefone: {{ $json.telefone }}\\n🎯 Produto: {{ $json.produto }}\\n📥 Origem: {{ $json.origem }}\\n💬 Mensagem: {{ $json.mensagem || 'Nenhuma' }}\\n\\n*Contate em até 5 minutos!*\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-alerta-sdr",
+      "name": "WhatsApp — Alerta SDR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1020, 280]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"status\":\"ok\",\"message\":\"Lead recebido com sucesso\",\"lead\":\"{{ $('Normalizar Dados do Lead').item.json.nome }}\"}",
+        "options": {}
+      },
+      "id": "node-response",
+      "name": "Resposta HTTP 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1020, 440]
+    }
+  ],
+  "connections": {
+    "Webhook — Entrada de Lead": {
+      "main": [[{ "node": "Normalizar Dados do Lead", "type": "main", "index": 0 }]]
+    },
+    "Normalizar Dados do Lead": {
+      "main": [[{ "node": "Tem telefone?", "type": "main", "index": 0 }]]
+    },
+    "Tem telefone?": {
+      "main": [
+        [
+          { "node": "Salvar no Google Sheets", "type": "main", "index": 0 },
+          { "node": "WhatsApp — Boas-vindas", "type": "main", "index": 0 }
+        ],
+        [
+          { "node": "Salvar no Google Sheets", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "WhatsApp — Boas-vindas": {
+      "main": [[{ "node": "WhatsApp — Alerta SDR", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Alerta SDR": {
+      "main": [[{ "node": "Resposta HTTP 200", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Recebe lead via webhook (formulário, Meta Ads, Instagram), normaliza os dados, salva no Google Sheets, envia WhatsApp de boas-vindas para o lead e alerta o SDR.",
+    "trigger": "Webhook POST /vs-lead-entrada",
+    "variables": ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "SDR_WHATSAPP"]
+  }
+}

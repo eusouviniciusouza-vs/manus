@@ -1,0 +1,184 @@
+{
+  "name": "04 · Nutrição Pós-Proposta",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vs-proposta-enviada",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-proposta",
+      "name": "Webhook — Proposta Enviada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [140, 300],
+      "webhookId": "vs-proposta-enviada"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "nome",         "value": "={{ $json.body.nome }}" },
+            { "name": "primeiro_nome","value": "={{ $json.body.nome.split(' ')[0] }}" },
+            { "name": "telefone",     "value": "={{ $json.body.telefone }}" },
+            { "name": "produto",      "value": "={{ $json.body.produto }}" },
+            { "name": "valor",        "value": "={{ $json.body.valor || '' }}" },
+            { "name": "link_proposta","value": "={{ $json.body.link_proposta || '' }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set",
+      "name": "Set dados",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"ok\",\"message\":\"Sequência de nutrição iniciada\"}",
+        "options": {}
+      },
+      "id": "node-response",
+      "name": "Resposta 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [580, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $json.primeiro_nome }}, acabei de enviar a proposta completa para você! 📄\\n\\n{{ $json.link_proposta ? 'Acesse aqui: ' + $json.link_proposta : '' }}\\n\\nQualquer dúvida sobre algum ponto, me chama aqui. Estou disponível! 😊\"\n  }\n}"
+      },
+      "id": "node-msg-d0",
+      "name": "Msg D+0 — Proposta enviada",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [580, 200]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "days",
+        "resume": "timeInterval"
+      },
+      "id": "node-wait-d2",
+      "name": "Aguardar D+2",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $('Set dados').item.json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Oi {{ $('Set dados').item.json.primeiro_nome }}! Você teve a chance de olhar a proposta? 😊\\n\\nSei que a decisão envolve tempo — faz sentido. Se surgiu alguma dúvida ou você quiser conversar sobre algo específico, é só me chamar. Estou aqui!\"\n  }\n}"
+      },
+      "id": "node-msg-d2",
+      "name": "Msg D+2 — Check-in suave",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1020, 300]
+    },
+    {
+      "parameters": {
+        "amount": 3,
+        "unit": "days",
+        "resume": "timeInterval"
+      },
+      "id": "node-wait-d5",
+      "name": "Aguardar D+5 (3 dias após D+2)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1240, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $('Set dados').item.json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"{{ $('Set dados').item.json.primeiro_nome }}, vim aqui com uma última mensagem! 🙏\\n\\nTemos {{ $('Set dados').item.json.produto }} com vagas limitadas para iniciar em breve. Não quero te pressionar — mas seria uma pena você perder essa janela.\\n\\nSe a resposta for não por agora, tudo bem também. Só me fala! 😊\"\n  }\n}"
+      },
+      "id": "node-msg-d5",
+      "name": "Msg D+5 — Urgência + fechamento",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1460, 300]
+    },
+    {
+      "parameters": {
+        "amount": 2,
+        "unit": "days",
+        "resume": "timeInterval"
+      },
+      "id": "node-wait-d7",
+      "name": "Aguardar D+7",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $env.SDR_WHATSAPP.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📋 *Proposta sem resposta — 7 dias*\\n\\n👤 {{ $('Set dados').item.json.nome }}\\n📱 {{ $('Set dados').item.json.telefone }}\\n🎯 {{ $('Set dados').item.json.produto }}\\n\\nSequência de nutrição encerrada. Decidir próximo passo manualmente.\"\n  }\n}"
+      },
+      "id": "node-alerta-sdr",
+      "name": "Alerta SDR — Decisão manual",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1900, 300]
+    }
+  ],
+  "connections": {
+    "Webhook — Proposta Enviada": {
+      "main": [[{ "node": "Set dados", "type": "main", "index": 0 }]]
+    },
+    "Set dados": {
+      "main": [[
+        { "node": "Msg D+0 — Proposta enviada", "type": "main", "index": 0 },
+        { "node": "Resposta 200", "type": "main", "index": 0 },
+        { "node": "Aguardar D+2", "type": "main", "index": 0 }
+      ]]
+    },
+    "Aguardar D+2": {
+      "main": [[{ "node": "Msg D+2 — Check-in suave", "type": "main", "index": 0 }]]
+    },
+    "Msg D+2 — Check-in suave": {
+      "main": [[{ "node": "Aguardar D+5 (3 dias após D+2)", "type": "main", "index": 0 }]]
+    },
+    "Aguardar D+5 (3 dias após D+2)": {
+      "main": [[{ "node": "Msg D+5 — Urgência + fechamento", "type": "main", "index": 0 }]]
+    },
+    "Msg D+5 — Urgência + fechamento": {
+      "main": [[{ "node": "Aguardar D+7", "type": "main", "index": 0 }]]
+    },
+    "Aguardar D+7": {
+      "main": [[{ "node": "Alerta SDR — Decisão manual", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Sequência de 4 mensagens após proposta enviada: confirmação imediata (D+0), check-in suave (D+2), urgência (D+5) e alerta SDR para decisão manual (D+7) se ainda sem resposta.",
+    "trigger": "Webhook POST /vs-proposta-enviada",
+    "variables": ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN", "SDR_WHATSAPP"]
+  }
+}

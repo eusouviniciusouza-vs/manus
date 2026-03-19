@@ -1,0 +1,157 @@
+{
+  "name": "03 · Confirmação de Reunião",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vs-reuniao-agendada",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-reuniao",
+      "name": "Webhook — Reunião Agendada",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [140, 300],
+      "webhookId": "vs-reuniao-agendada",
+      "notes": "Chamado quando lead muda para etapa 'Reunião Agendada' no CRM"
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "nome",          "value": "={{ $json.body.nome }}" },
+            { "name": "telefone",      "value": "={{ $json.body.telefone }}" },
+            { "name": "produto",       "value": "={{ $json.body.produto }}" },
+            { "name": "data_reuniao",  "value": "={{ $json.body.data_reuniao }}" },
+            { "name": "hora_reuniao",  "value": "={{ $json.body.hora_reuniao }}" },
+            { "name": "link_meet",     "value": "={{ $json.body.link_meet || 'https://meet.google.com' }}" },
+            { "name": "responsavel",   "value": "={{ $json.body.responsavel || 'Vinicius' }}" },
+            { "name": "primeiro_nome", "value": "={{ $json.body.nome.split(' ')[0] }}" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-set-reuniao",
+      "name": "Preparar dados da reunião",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"✅ *Reunião confirmada, {{ $json.primeiro_nome }}!*\\n\\n📅 Data: *{{ $json.data_reuniao }}*\\n🕐 Horário: *{{ $json.hora_reuniao }}*\\n📋 Assunto: {{ $json.produto }}\\n👤 Com: {{ $json.responsavel }} — VS Marketing\\n🎥 Link: {{ $json.link_meet }}\\n\\n_Salva o link aí! Te vejo em breve._ 🚀\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-confirmacao",
+      "name": "WhatsApp — Confirmação imediata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [580, 200]
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "days",
+        "resume": "timeInterval"
+      },
+      "id": "node-wait-lembrete-dia",
+      "name": "Aguardar até 1 dia antes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [580, 380],
+      "notes": "Em produção: calcular o delta real até 24h antes da reunião"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $('Preparar dados da reunião').item.json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"👋 Oi {{ $('Preparar dados da reunião').item.json.primeiro_nome }}! Lembrete da nossa reunião *amanhã às {{ $('Preparar dados da reunião').item.json.hora_reuniao }}*. 📅\\n\\nLink: {{ $('Preparar dados da reunião').item.json.link_meet }}\\n\\nQualquer dúvida, me chama aqui! 😊\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-lembrete-dia",
+      "name": "WhatsApp — Lembrete 24h antes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [800, 380]
+    },
+    {
+      "parameters": {
+        "amount": 23,
+        "unit": "hours",
+        "resume": "timeInterval"
+      },
+      "id": "node-wait-lembrete-hora",
+      "name": "Aguardar até 1h antes",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1,
+      "position": [1020, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $('Preparar dados da reunião').item.json.telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"⏰ {{ $('Preparar dados da reunião').item.json.primeiro_nome }}, nossa reunião começa em *1 hora*!\\n\\n🎥 *{{ $('Preparar dados da reunião').item.json.link_meet }}*\\n\\nTe vejo já! 🚀\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-lembrete-hora",
+      "name": "WhatsApp — Lembrete 1h antes",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1240, 380]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\":\"ok\",\"message\":\"Confirmação enviada\"}",
+        "options": {}
+      },
+      "id": "node-response",
+      "name": "Resposta 200",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [580, 480]
+    }
+  ],
+  "connections": {
+    "Webhook — Reunião Agendada": {
+      "main": [[{ "node": "Preparar dados da reunião", "type": "main", "index": 0 }]]
+    },
+    "Preparar dados da reunião": {
+      "main": [[
+        { "node": "WhatsApp — Confirmação imediata", "type": "main", "index": 0 },
+        { "node": "Aguardar até 1 dia antes", "type": "main", "index": 0 },
+        { "node": "Resposta 200", "type": "main", "index": 0 }
+      ]]
+    },
+    "Aguardar até 1 dia antes": {
+      "main": [[{ "node": "WhatsApp — Lembrete 24h antes", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Lembrete 24h antes": {
+      "main": [[{ "node": "Aguardar até 1h antes", "type": "main", "index": 0 }]]
+    },
+    "Aguardar até 1h antes": {
+      "main": [[{ "node": "WhatsApp — Lembrete 1h antes", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Disparado pelo CRM quando lead entra em 'Reunião Agendada'. Envia confirmação imediata, lembrete 24h antes e lembrete 1h antes da reunião.",
+    "trigger": "Webhook POST /vs-reuniao-agendada",
+    "variables": ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"]
+  }
+}

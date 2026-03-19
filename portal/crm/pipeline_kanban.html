@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pipeline Kanban</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1A1A1A;--surface:#212121;--surface-2:#272727;--surface-3:#2E2E2E;
+  --border:rgba(255,255,255,0.07);--border-h:rgba(201,168,76,0.3);
+  --cream:#EAF0EB;--cream-dim:rgba(245,240,232,0.55);--cream-faint:rgba(245,240,232,0.08);
+  --or:#2E7D58;--or-dim:rgba(201,168,76,0.16);--or-faint:rgba(201,168,76,0.07);
+  --gris:#8C8C8C;--gris-dim:rgba(140,140,140,0.15);
+  --danger:#C84B4B;--danger-dim:rgba(200,75,75,0.14);
+  --success:#3DAD72;--success-dim:rgba(75,140,106,0.14);
+  --sidebar-w:220px;--font-d:'Cormorant Garamond',Georgia,serif;--font-ui:'DM Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:var(--font-ui);font-size:14px;}
+
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.sb-brand{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.brand-row{display:flex;align-items:center;gap:9px;}
+.brand-dot{width:26px;height:26px;border-radius:4px;background:var(--or);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:600;font-size:13px;color:#080F0C;flex-shrink:0;}
+.brand-name{font-family:var(--font-d);font-weight:500;font-size:17px;color:var(--cream);letter-spacing:0.01em;}
+.brand-sub{font-size:10.5px;color:var(--gris);letter-spacing:0.07em;text-transform:uppercase;margin-top:3px;}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nl{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gris);padding:0 12px;margin:16px 0 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:rgba(245,240,232,0.42);font-size:13px;cursor:pointer;transition:all .15s;margin-bottom:1px;text-decoration:none;}
+.ni:hover{background:var(--cream-faint);color:var(--cream-dim);}
+.ni.active{background:var(--or-dim);color:var(--or);}
+.ni svg{width:15px;height:15px;opacity:0.5;flex-shrink:0;}
+.ni.active svg{opacity:1;}
+.sb-footer{padding:14px 14px 18px;border-top:1px solid var(--border);}
+.av-row{display:flex;align-items:center;gap:9px;}
+.av{width:28px;height:28px;border-radius:50%;background:var(--or-dim);border:1px solid var(--or);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--or);flex-shrink:0;}
+.av-name{font-size:12.5px;color:var(--cream);}
+.av-role{font-size:11px;color:var(--gris);}
+
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(26,26,26,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.topbar-left{display:flex;align-items:center;gap:16px;}
+.topbar-title{font-family:var(--font-d);font-size:21px;font-weight:300;color:var(--cream);}
+.topbar-title span{color:var(--or);font-style:italic;}
+
+.pipeline-selector{display:flex;align-items:center;gap:6px;}
+.pipe-tab{padding:5px 14px;border-radius:20px;font-size:12.5px;color:var(--gris);cursor:pointer;transition:all .15s;border:1px solid transparent;white-space:nowrap;}
+.pipe-tab:hover{color:var(--cream-dim);border-color:var(--border);}
+.pipe-tab.active{background:var(--or-dim);color:var(--or);border-color:rgba(201,168,76,0.2);}
+.pipe-add{width:28px;height:28px;border-radius:50%;border:1px dashed rgba(255,255,255,0.2);background:transparent;color:var(--gris);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s;flex-shrink:0;}
+.pipe-add:hover{border-color:var(--or);color:var(--or);}
+
+.topbar-right{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.btn-ghost{padding:6px 13px;border-radius:7px;font-size:12.5px;font-family:var(--font-ui);border:1px solid var(--border);background:transparent;color:var(--cream-dim);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.btn-ghost:hover{border-color:var(--border-h);color:var(--or);}
+.btn-primary{padding:7px 14px;border-radius:7px;font-size:12.5px;font-family:var(--font-ui);border:none;background:var(--or);color:#080F0C;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-primary:hover{opacity:.88;}
+
+.filter-bar{padding:12px 28px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);background:var(--bg);}
+.filter-chip{padding:4px 12px;border-radius:5px;font-size:12px;border:1px solid var(--border);background:transparent;color:var(--gris);cursor:pointer;transition:all .15s;}
+.filter-chip:hover,.filter-chip.on{background:var(--or-dim);color:var(--or);border-color:rgba(201,168,76,0.25);}
+.filter-sep{width:1px;height:16px;background:var(--border);}
+.filter-search{flex:1;max-width:220px;padding:5px 12px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--cream);font-size:12.5px;font-family:var(--font-ui);outline:none;}
+.filter-search::placeholder{color:var(--gris);}
+.filter-search:focus{border-color:rgba(201,168,76,0.3);}
+.sort-select{padding:5px 10px;border-radius:6px;background:var(--surface-2);border:1px solid var(--border);color:var(--gris);font-size:12px;font-family:var(--font-ui);outline:none;cursor:pointer;}
+
+.kanban-wrap{flex:1;overflow-x:auto;padding:20px 28px 32px;display:flex;gap:14px;align-items:flex-start;}
+.kanban-wrap::-webkit-scrollbar{height:5px;}
+.kanban-wrap::-webkit-scrollbar-track{background:transparent;}
+.kanban-wrap::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:3px;}
+
+.col{width:268px;flex-shrink:0;display:flex;flex-direction:column;gap:0;}
+.col-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:8px 8px 0 0;background:var(--surface);border:1px solid var(--border);border-bottom:none;}
+.col-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.col-label{font-size:12.5px;color:var(--cream-dim);font-weight:400;flex:1;}
+.col-count{font-size:11px;color:var(--gris);background:var(--surface-3);padding:2px 7px;border-radius:10px;}
+.col-total{font-size:11px;color:var(--gris);margin-left:auto;}
+.col-body{background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--col-accent,var(--border));border-radius:0 0 8px 8px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:8px;min-height:300px;}
+.col-add{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px;border-radius:6px;border:1px dashed rgba(255,255,255,0.1);color:var(--gris);font-size:12px;cursor:pointer;transition:all .15s;margin-top:2px;}
+.col-add:hover{border-color:rgba(201,168,76,0.25);color:var(--or);}
+
+.lcard{background:var(--surface-2);border:1px solid var(--border);border-radius:7px;padding:12px 13px;cursor:grab;transition:all .18s;animation:fadeUp .25s ease both;}
+.lcard:hover{border-color:var(--border-h);transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,0.25);}
+.lcard.dragging{opacity:.4;cursor:grabbing;}
+.col-body.drag-over{background:rgba(201,168,76,.06);border-radius:8px;outline:1px dashed rgba(201,168,76,.3);}
+
+/* TOAST */
+.vs-toast{position:fixed;bottom:28px;right:28px;background:var(--surface);border:1px solid var(--border-h);border-radius:10px;padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cream);z-index:9999;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(20px);opacity:0;transition:all .3s;}
+.vs-toast.show{transform:translateY(0);opacity:1;}
+.vs-toast .t-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+
+/* NOVO LEAD MODAL */
+.nl-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.nl-overlay.open{opacity:1;pointer-events:auto;}
+.nl-modal{background:var(--surface);border:1px solid rgba(255,255,255,.08);border-radius:12px;width:100%;max-width:440px;padding:26px;}
+.nl-title{font-family:var(--font-d);font-size:20px;font-weight:300;color:var(--cream);margin-bottom:18px;}
+.nl-field{margin-bottom:12px;}
+.nl-label{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px;}
+.nl-input{width:100%;padding:9px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;color:var(--cream);font-size:13px;font-family:var(--font-ui);outline:none;}
+.nl-input:focus{border-color:rgba(201,168,76,.3);}
+.nl-select{width:100%;padding:9px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;color:var(--cream);font-size:13px;font-family:var(--font-ui);outline:none;cursor:pointer;}
+.nl-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;}
+.nl-cancel{padding:8px 16px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--cream-dim);font-size:13px;font-family:var(--font-ui);cursor:pointer;}
+.nl-save{padding:8px 16px;border-radius:7px;border:none;background:var(--or);color:#080F0C;font-size:13px;font-family:var(--font-ui);cursor:pointer;font-weight:500;}
+.lcard-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;}
+.lcard-name{font-size:13.5px;color:var(--cream);font-weight:400;line-height:1.3;}
+.lcard-product{font-size:11.5px;color:var(--gris);margin-top:2px;}
+.lcard-src{font-size:10.5px;padding:2px 7px;border-radius:10px;background:var(--surface-3);color:var(--gris);flex-shrink:0;}
+.lcard-meta{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);}
+.lcard-tag{font-size:11px;padding:2px 7px;border-radius:4px;font-weight:400;}
+.lcard-days{font-size:11px;color:var(--gris);margin-left:auto;display:flex;align-items:center;gap:4px;}
+.lcard-value{font-size:12px;color:var(--or);font-family:var(--font-d);}
+
+.tag-wpp{background:rgba(37,211,102,0.12);color:#25D366;}
+.tag-insta{background:rgba(193,53,132,0.12);color:#C13584;}
+.tag-form{background:rgba(91,155,213,0.12);color:#5B9BD5;}
+.tag-indica{background:var(--or-dim);color:var(--or);}
+.tag-hot{background:rgba(200,75,75,0.12);color:#EB5757;}
+.tag-warm{background:rgba(201,168,76,0.12);color:var(--or);}
+.tag-cold{background:var(--gris-dim);color:var(--gris);}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="brand-row"><div class="brand-dot">V</div><div><div class="brand-name">Vinicius Studio</div></div></div>
+    <div class="brand-sub">Área comercial</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nl">Vendas</div>
+    <a class="ni" href="dashboard_crm_vs.html">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".4"/></svg>
+      Dashboard
+    </a>
+    <a class="ni active" href="pipeline_kanban.html">
+      <svg viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="3" height="9" rx="1" fill="currentColor"/><rect x="6" y="6" width="3" height="7" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="11" rx="1" fill="currentColor"/></svg>
+      Pipelines
+    </a>
+    <a class="ni" href="lead_card.html">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Leads e contatos
+    </a>
+    <a class="ni" href="#">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10M3 4h7M3 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Produtos
+    </a>
+    <div class="nl">Comunicação</div>
+    <a class="ni" href="inbox.html">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Inbox
+      <span style="margin-left:auto;background:var(--or);color:#080F0C;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:500;">5</span>
+    </a>
+    <div class="nl">Agência</div>
+    <a class="ni" href="../index.html"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Meu projeto</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="none"><path d="M13 13V5l-5-3-5 3v8h3.5V9h3v4H13z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Documentos</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="av-row">
+      <div class="av">CS</div>
+      <div><div class="av-name">Caio Silva</div><div class="av-role">Cliente</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Pipelines <span>kanban</span></div>
+      <div class="pipeline-selector">
+        <div class="pipe-tab active" onclick="setTab(this)">Consulta</div>
+        <div class="pipe-tab" onclick="setTab(this)">Transformação</div>
+        <div class="pipe-tab" onclick="setTab(this)">Colorimetria</div>
+        <div class="pipe-tab" onclick="setTab(this)">Mentoria</div>
+        <button class="pipe-add" title="Novo pipeline">+</button>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-ghost">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Editar estágios
+      </button>
+      <button class="btn-primary" onclick="openNewLead()">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Novo lead
+      </button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input class="filter-search" placeholder="Buscar lead...">
+    <div class="filter-sep"></div>
+    <div class="filter-chip on">Todos</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Hot</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Warm</div>
+    <div class="filter-chip" onclick="toggleChip(this)">WhatsApp</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Instagram</div>
+    <div class="filter-chip" onclick="toggleChip(this)">Formulário</div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+      <select class="sort-select">
+        <option>Mais recentes</option>
+        <option>Maior valor</option>
+        <option>Último contato</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kanban-wrap" id="kanban">
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#8C8C8C;"></div>
+        <span class="col-label">Novo lead</span>
+        <span class="col-count">6</span>
+      </div>
+      <div class="col-body" data-stage="novo_lead" style="--col-accent:#8C8C8C;">
+        <div class="lcard" draggable="true" data-name="Ana Lima" data-product="Consulta de visagismo" data-phone="(11)99001-0001" style="animation-delay:.04s" onclick="openLead()">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Ana Lima</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-insta">Instagram</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-hot">Hot</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>hoje</span>
+          </div>
+        </div>
+        <div class="lcard" draggable="true" data-name="Mariana Costa" data-product="Consulta de visagismo" data-phone="(11)99001-0002" style="animation-delay:.07s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Mariana Costa</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-form">Formulário</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-warm">Warm</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>1d</span>
+          </div>
+        </div>
+        <div class="lcard" draggable="true" data-name="Beatriz Ramos" data-product="Consulta de visagismo" data-phone="(11)99001-0003" style="animation-delay:.10s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Beatriz Ramos</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-wpp">WhatsApp</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-cold">Cold</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>2d</span>
+          </div>
+        </div>
+        <div class="col-add" onclick="openNewLead()">+ Adicionar lead</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#2E7D58;"></div>
+        <span class="col-label">Contato feito</span>
+        <span class="col-count">5</span>
+      </div>
+      <div class="col-body" data-stage="contato_feito" style="--col-accent:#2E7D58;">
+        <div class="lcard" draggable="true" data-name="Patrícia Alves" data-product="Consulta de visagismo" data-phone="(11)99001-0004" style="animation-delay:.08s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Patrícia Alves</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-insta">Instagram</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-hot">Hot</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>2d</span>
+          </div>
+        </div>
+        <div class="lcard" draggable="true" data-name="Carla Mendes" data-product="Consulta de visagismo" data-phone="(11)99001-0005" style="animation-delay:.11s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Carla Mendes</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-indica">Indicação</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-warm">Warm</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>3d</span>
+          </div>
+        </div>
+        <div class="col-add">+ Adicionar lead</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#5B9BD5;"></div>
+        <span class="col-label">Reunião agendada</span>
+        <span class="col-count">4</span>
+      </div>
+      <div class="col-body" data-stage="reuniao_agendada" style="--col-accent:#5B9BD5;">
+        <div class="lcard" draggable="true" data-name="Fernanda Dias" data-product="Consulta de visagismo" data-phone="(11)99001-0006" style="animation-delay:.12s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Fernanda Dias</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-form">Formulário</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-hot">Hot</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days" style="color:#5B9BD5;"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>hoje 16h</span>
+          </div>
+        </div>
+        <div class="lcard" draggable="true" data-name="Rodrigo Souza" data-product="Consulta de visagismo" data-phone="(11)99001-0007" style="animation-delay:.15s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Rodrigo Souza</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-wpp">WhatsApp</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-warm">Warm</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>amanhã</span>
+          </div>
+        </div>
+        <div class="col-add">+ Adicionar lead</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#A06AB4;"></div>
+        <span class="col-label">Proposta enviada</span>
+        <span class="col-count">4</span>
+      </div>
+      <div class="col-body" data-stage="proposta_enviada" style="--col-accent:#A06AB4;">
+        <div class="lcard" draggable="true" data-name="Juliana Neves" data-product="Consulta de visagismo" data-phone="(11)99001-0008" style="animation-delay:.16s">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Juliana Neves</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span class="lcard-src tag-insta">Instagram</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag tag-hot">Hot</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>1d</span>
+          </div>
+        </div>
+        <div class="col-add">+ Adicionar lead</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#3DAD72;"></div>
+        <span class="col-label">Fechado</span>
+        <span class="col-count">4</span>
+        <span class="col-total" style="color:#6FCF97;font-size:11px;">R$ 1.200</span>
+      </div>
+      <div class="col-body" data-stage="fechado" style="--col-accent:#3DAD72;">
+        <div class="lcard" draggable="true" data-name="Sofia Barros" data-product="Consulta de visagismo" data-phone="(11)99001-0009" style="animation-delay:.18s;border-left:2px solid #3DAD72;">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Sofia Barros</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span style="font-size:10.5px;color:#6FCF97;">✓ Pago</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag" style="background:var(--success-dim);color:#6FCF97;">Fechado</span>
+            <span class="lcard-value">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>5d</span>
+          </div>
+        </div>
+        <div class="col-add">+ Adicionar lead</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="col-head">
+        <div class="col-dot" style="background:#C84B4B;"></div>
+        <span class="col-label">Perdido</span>
+        <span class="col-count">2</span>
+      </div>
+      <div class="col-body" data-stage="perdido" style="--col-accent:#C84B4B;">
+        <div class="lcard" draggable="true" data-name="Laura Freitas" data-product="Consulta de visagismo" data-phone="(11)99001-0010" style="animation-delay:.20s;opacity:0.6;border-left:2px solid #C84B4B;">
+          <div class="lcard-top">
+            <div><div class="lcard-name">Laura Freitas</div><div class="lcard-product">Consulta de visagismo</div></div>
+            <span style="font-size:10.5px;color:#EB5757;">✗</span>
+          </div>
+          <div class="lcard-meta">
+            <span class="lcard-tag" style="background:var(--danger-dim);color:#EB5757;">Sem retorno</span>
+            <span class="lcard-value" style="color:var(--gris);">R$ 300</span>
+            <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>8d</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- TOAST -->
+<div class="vs-toast" id="toast">
+  <div class="t-icon" id="toast-icon"></div>
+  <div id="toast-msg"></div>
+</div>
+
+<!-- NOVO LEAD MODAL -->
+<div class="nl-overlay" id="nlOverlay">
+  <div class="nl-modal">
+    <div class="nl-title">Novo lead</div>
+    <div class="nl-field">
+      <div class="nl-label">Nome completo</div>
+      <input class="nl-input" id="nl-nome" placeholder="Ex: Ana Lima" autocomplete="off">
+    </div>
+    <div class="nl-field">
+      <div class="nl-label">Telefone (WhatsApp)</div>
+      <input class="nl-input" id="nl-telefone" placeholder="(11) 99999-0000" type="tel">
+    </div>
+    <div class="nl-field">
+      <div class="nl-label">E-mail</div>
+      <input class="nl-input" id="nl-email" placeholder="email@exemplo.com" type="email">
+    </div>
+    <div class="nl-field">
+      <div class="nl-label">Produto / Serviço</div>
+      <select class="nl-select" id="nl-produto">
+        <option value="">Selecionar...</option>
+        <option>Consulta de visagismo</option>
+        <option>Transformação completa</option>
+        <option>Colorimetria</option>
+        <option>Mentoria</option>
+      </select>
+    </div>
+    <div class="nl-field">
+      <div class="nl-label">Origem</div>
+      <select class="nl-select" id="nl-origem">
+        <option value="">Selecionar...</option>
+        <option>Instagram</option>
+        <option>WhatsApp</option>
+        <option>Formulário</option>
+        <option>Indicação</option>
+        <option>Google</option>
+      </select>
+    </div>
+    <div class="nl-field">
+      <div class="nl-label">Observações</div>
+      <input class="nl-input" id="nl-obs" placeholder="Notas iniciais sobre o lead...">
+    </div>
+    <div class="nl-footer">
+      <button class="nl-cancel" onclick="closeNewLead()">Cancelar</button>
+      <button class="nl-save" onclick="saveNewLead()">Salvar lead</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tabs & Chips ─────────────────────────────────────────────────────────────
+function setTab(el){
+  document.querySelectorAll('.pipe-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+function toggleChip(el){el.classList.toggle('on');}
+function openLead(){window.open('lead_card.html','_blank');}
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(icon, msg, color){
+  const t = document.getElementById('toast');
+  const ti = document.getElementById('toast-icon');
+  const tm = document.getElementById('toast-msg');
+  ti.textContent = icon;
+  ti.style.background = color || 'var(--or-dim)';
+  tm.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ── Webhook helpers ───────────────────────────────────────────────────────────
+const WH_KEYS = {
+  novo_lead:       'vs_wh_01_entrada',
+  reuniao_agendada:'vs_wh_03_reuniao',
+  proposta_enviada:'vs_wh_04_proposta',
+};
+
+function getWh(stage){ return localStorage.getItem(WH_KEYS[stage]) || ''; }
+
+async function fireWebhook(stage, data){
+  const url = getWh(stage);
+  if(!url) return;
+  try {
+    await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(data)
+    });
+  } catch(e){ /* silent — offline or CORS */ }
+}
+
+// ── Drag-and-drop ─────────────────────────────────────────────────────────────
+let dragCard = null;
+
+document.querySelectorAll('.lcard').forEach(card => {
+  card.addEventListener('dragstart', e => {
+    dragCard = card;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  card.addEventListener('dragend', () => {
+    dragCard = null;
+    card.classList.remove('dragging');
+    document.querySelectorAll('.col-body').forEach(c => c.classList.remove('drag-over'));
+  });
+});
+
+document.querySelectorAll('.col-body').forEach(col => {
+  col.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    col.classList.add('drag-over');
+  });
+  col.addEventListener('dragleave', e => {
+    if(!col.contains(e.relatedTarget)) col.classList.remove('drag-over');
+  });
+  col.addEventListener('drop', e => {
+    e.preventDefault();
+    col.classList.remove('drag-over');
+    if(!dragCard) return;
+
+    const fromStage = dragCard.closest('.col-body').dataset.stage;
+    const toStage   = col.dataset.stage;
+    if(fromStage === toStage) return;
+
+    // Move card visually — insert before .col-add
+    const addBtn = col.querySelector('.col-add');
+    col.insertBefore(dragCard, addBtn || null);
+
+    // Update col counts
+    updateCounts();
+
+    // Stage-specific webhook + toast
+    const cardData = {
+      nome:    dragCard.dataset.name,
+      telefone:dragCard.dataset.phone,
+      produto: dragCard.dataset.product,
+      etapa:   toStage,
+    };
+
+    if(toStage === 'reuniao_agendada'){
+      fireWebhook('reuniao_agendada', {
+        ...cardData,
+        data_reuniao: '',
+        hora_reuniao: '',
+        link_meet:    '',
+      });
+      showToast('📅', `${cardData.nome} → Reunião agendada. Automação disparada.`, 'rgba(91,155,213,.2)');
+    } else if(toStage === 'proposta_enviada'){
+      fireWebhook('proposta_enviada', {
+        ...cardData,
+        link_proposta:'',
+        valor:'',
+      });
+      showToast('📄', `${cardData.nome} → Proposta. Sequência de nutrição iniciada.`, 'rgba(160,106,180,.2)');
+    } else if(toStage === 'fechado'){
+      showToast('✅', `${cardData.nome} marcado como Fechado!`, 'rgba(75,140,106,.2)');
+    } else if(toStage === 'perdido'){
+      showToast('❌', `${cardData.nome} movido para Perdido.`, 'rgba(200,75,75,.2)');
+    } else {
+      showToast('↕️', `${cardData.nome} → ${col.closest('.col').querySelector('.col-label').textContent}`, '');
+    }
+  });
+});
+
+function updateCounts(){
+  document.querySelectorAll('.col').forEach(col => {
+    const body  = col.querySelector('.col-body');
+    const cards = body.querySelectorAll('.lcard').length;
+    col.querySelector('.col-count').textContent = cards;
+  });
+}
+
+// ── Novo Lead modal ───────────────────────────────────────────────────────────
+function openNewLead(){
+  document.getElementById('nlOverlay').classList.add('open');
+  document.getElementById('nl-nome').focus();
+}
+function closeNewLead(){
+  document.getElementById('nlOverlay').classList.remove('open');
+  ['nl-nome','nl-telefone','nl-email','nl-obs'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('nl-produto').value = '';
+  document.getElementById('nl-origem').value = '';
+}
+
+async function saveNewLead(){
+  const nome     = document.getElementById('nl-nome').value.trim();
+  const telefone = document.getElementById('nl-telefone').value.trim();
+  const email    = document.getElementById('nl-email').value.trim();
+  const produto  = document.getElementById('nl-produto').value;
+  const origem   = document.getElementById('nl-origem').value;
+  const obs      = document.getElementById('nl-obs').value.trim();
+
+  if(!nome || !telefone){
+    showToast('⚠️', 'Nome e telefone são obrigatórios.', 'rgba(200,75,75,.2)');
+    return;
+  }
+
+  // Build card HTML
+  const originClass = {Instagram:'tag-insta',WhatsApp:'tag-wpp',Formulário:'tag-form',Indicação:'tag-indica',Google:'tag-form'}[origem] || 'tag-form';
+  const card = document.createElement('div');
+  card.className = 'lcard';
+  card.draggable = true;
+  card.dataset.name    = nome;
+  card.dataset.phone   = telefone;
+  card.dataset.product = produto || 'Não informado';
+  card.innerHTML = `
+    <div class="lcard-top">
+      <div><div class="lcard-name">${nome}</div><div class="lcard-product">${produto || '—'}</div></div>
+      <span class="lcard-src ${originClass}">${origem || 'Lead'}</span>
+    </div>
+    <div class="lcard-meta">
+      <span class="lcard-tag tag-warm">Warm</span>
+      <span class="lcard-days"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>agora</span>
+    </div>`;
+
+  // Attach drag events
+  card.addEventListener('dragstart', e => {
+    dragCard = card;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  card.addEventListener('dragend', () => {
+    dragCard = null;
+    card.classList.remove('dragging');
+    document.querySelectorAll('.col-body').forEach(c => c.classList.remove('drag-over'));
+  });
+  card.addEventListener('click', () => openLead());
+
+  // Insert into Novo Lead column
+  const novoCol = document.querySelector('[data-stage="novo_lead"]');
+  const addBtn  = novoCol.querySelector('.col-add');
+  novoCol.insertBefore(card, addBtn);
+  updateCounts();
+
+  // Fire webhook 01
+  await fireWebhook('novo_lead', { nome, telefone, email, produto, origem, observacoes: obs });
+
+  showToast('🎯', `Lead ${nome} criado. Automação de boas-vindas disparada.`, 'var(--or-dim)');
+  closeNewLead();
+}
+
+// Close modal on overlay click
+document.getElementById('nlOverlay').addEventListener('click', function(e){
+  if(e.target === this) closeNewLead();
+});
+</script>
+</body>
+</html>

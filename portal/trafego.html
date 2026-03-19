@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Marketing — Tráfego Pago</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --noir:#0A0A0A;--noir2:#0F0F0F;--noir3:#151515;--noir4:#1C1C1C;--noir5:#222;
+  --cream:#EAF0EB;--cream2:rgba(245,240,232,.6);--cream3:rgba(245,240,232,.12);--cream4:rgba(245,240,232,.05);
+  --gold:#2E7D58;--gold2:rgba(201,168,76,.18);--gold3:rgba(201,168,76,.07);
+  --gris:#6A6050;--green:#3DAD72;--green2:rgba(61,173,114,.15);
+  --red:#C84B4B;--red2:rgba(200,75,75,.15);
+  --blue:#4B6E8C;--blue2:rgba(75,110,140,.15);
+  --amber:#C97C4B;--amber2:rgba(201,124,75,.15);
+  --purple:#7B6DC9;--purple2:rgba(123,109,201,.15);
+  --f-d:'Cormorant Garamond',Georgia,serif;--f-ui:'DM Sans',sans-serif;--sidebar:230px;
+}
+html,body{height:100%;background:var(--noir);color:var(--cream);font-family:var(--f-ui);font-size:13.5px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);background:var(--noir2);border-right:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;z-index:200}
+.sb-top{padding:28px 22px 22px;border-bottom:1px solid rgba(255,255,255,.04)}
+.sb-vs-mark{font-family:var(--f-d);font-size:11px;font-weight:500;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin-bottom:18px}
+.sb-client-avatar{width:42px;height:42px;border-radius:10px;background:var(--gold2);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-size:18px;font-weight:600;color:var(--gold);margin-bottom:10px}
+.sb-client-name{font-family:var(--f-d);font-size:17px;font-weight:400;color:var(--cream);line-height:1.2}
+.sb-client-seg{font-size:11px;color:var(--gris);margin-top:3px}
+.sb-progress-wrap{margin-top:16px}
+.sb-prog-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--gris);margin-bottom:6px}
+.sb-prog-bar{height:3px;background:var(--noir4);border-radius:2px;overflow:hidden}
+.sb-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),#e0c070)}
+.sb-nav{flex:1;padding:14px 12px;overflow-y:auto}
+.sb-sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:0 10px;margin:20px 0 6px}
+.sb-sec:first-child{margin-top:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;color:rgba(245,240,232,.38);font-size:13px;cursor:pointer;transition:all .15s;margin-bottom:2px;text-decoration:none;border-left:2px solid transparent}
+.sb-item:hover{background:var(--cream4);color:var(--cream2)}
+.sb-item.active{background:var(--gold2);color:var(--gold);border-left-color:var(--gold)}
+.sb-item.locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.sb-icon{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-item.active .sb-icon{opacity:1}
+.sb-item-status{margin-left:auto;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.status-done{background:var(--green)}
+.status-active{background:var(--gold);animation:pulse2 2s infinite}
+.status-pending{background:var(--noir5);border:1px solid var(--gris)}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-footer{padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.04)}
+.sb-contact{font-size:11px;color:var(--gris);line-height:1.6}
+.sb-contact a{color:var(--gold);text-decoration:none}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.04);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px}
+.tb-root{color:var(--gris);text-decoration:none}
+.tb-sep{color:var(--gris);opacity:.4}
+.tb-current{color:var(--cream);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-family:var(--f-ui);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid;text-decoration:none}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.08);color:var(--cream2)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--noir);font-weight:600}
+.btn-gold:hover{background:#d4b35a}
+
+/* CONTENT */
+.content{padding:28px 28px 60px;flex:1}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;gap:16px}
+.ph-left{flex:1}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--gold2);border:1px solid rgba(201,168,76,.25);color:var(--gold);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.ph-dot{width:5px;height:5px;background:var(--gold);border-radius:50%;animation:pulse2 2s infinite}
+.ph-title{font-family:var(--f-d);font-size:clamp(24px,3vw,36px);font-weight:300;color:var(--cream);line-height:1.1;letter-spacing:.01em;margin-bottom:6px}
+.ph-sub{font-size:13px;color:var(--gris);line-height:1.7;font-weight:300}
+.period-tabs{display:flex;gap:4px;background:var(--noir2);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:3px}
+.pt-tab{padding:6px 14px;border-radius:5px;font-size:12px;cursor:pointer;transition:all .15s;border:none;background:transparent;color:var(--gris);font-family:var(--f-ui)}
+.pt-tab.active{background:var(--noir4);color:var(--cream)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi-card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:18px 20px;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kpi-color,transparent)}
+.kpi-label{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.kpi-n{font-family:var(--f-d);font-size:30px;font-weight:300;color:var(--cream);line-height:1}
+.kpi-delta{display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-top:8px;padding:2px 7px;border-radius:3px}
+.delta-up{background:var(--green2);color:#7fcfa8}
+.delta-down{background:var(--red2);color:#e88888}
+.delta-flat{background:var(--noir4);color:var(--gris)}
+
+/* CHART AREA */
+.chart-card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:22px;margin-bottom:16px}
+.chart-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.chart-title{font-family:var(--f-d);font-size:16px;font-weight:400;color:var(--cream)}
+.chart-legend{display:flex;gap:14px}
+.cl-item{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--gris)}
+.cl-dot{width:8px;height:8px;border-radius:50%}
+.chart-wrap{height:180px;position:relative;overflow:hidden}
+.chart-svg{width:100%;height:100%}
+
+/* GRID 2 */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:22px}
+.card-title{font-family:var(--f-d);font-size:15px;font-weight:400;color:var(--cream);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+
+/* CAMPAIGN TABLE */
+.camp-table{width:100%;border-collapse:collapse}
+.camp-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);font-weight:500;text-align:left;padding:0 8px 10px;border-bottom:1px solid rgba(255,255,255,.06)}
+.camp-table th:first-child{padding-left:0}
+.camp-table td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;color:var(--cream2);vertical-align:middle}
+.camp-table td:first-child{padding-left:0}
+.camp-table tr:last-child td{border-bottom:none}
+.camp-name{color:var(--cream);font-weight:400}
+.camp-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;padding:3px 8px;border-radius:4px;font-weight:500}
+.cs-ativa{background:var(--green2);color:#7fcfa8}
+.cs-pausada{background:var(--noir4);color:var(--gris)}
+.cs-otimizando{background:var(--gold2);color:var(--gold)}
+.camp-bar-wrap{display:flex;align-items:center;gap:8px}
+.camp-bar{height:4px;background:var(--noir4);border-radius:2px;overflow:hidden;width:80px}
+.camp-bar-fill{height:100%;border-radius:2px}
+
+/* PLACEMENTS */
+.placement-item{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.placement-item:last-child{border-bottom:none}
+.pl-left{display:flex;align-items:center;gap:10px}
+.pl-icon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.pl-name{font-size:13px;color:var(--cream2)}
+.pl-pct{font-size:12px;color:var(--gris);margin-top:1px}
+.pl-right{text-align:right}
+.pl-val{font-size:13px;color:var(--cream);font-weight:400}
+.pl-label{font-size:11px;color:var(--gris)}
+.pl-bar{height:3px;background:var(--noir4);border-radius:2px;overflow:hidden;margin-top:6px;width:100px}
+.pl-bar-fill{height:100%;border-radius:2px}
+
+/* CONVERSIONS */
+.conv-funnel{display:flex;flex-direction:column;gap:6px}
+.cf-step{display:flex;align-items:center;gap:12px}
+.cf-label{font-size:12px;color:var(--gris);width:130px;flex-shrink:0}
+.cf-bar-wrap{flex:1;height:28px;background:var(--noir3);border-radius:5px;overflow:hidden;position:relative}
+.cf-bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:500;transition:width .6s ease}
+.cf-val{font-size:12px;color:var(--gris);width:50px;text-align:right;flex-shrink:0}
+
+/* REPORT SECTION */
+.report-section{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:22px;margin-bottom:16px}
+.rs-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.rs-title{font-family:var(--f-d);font-size:16px;font-weight:400;color:var(--cream)}
+.report-list{display:flex;flex-direction:column;gap:8px}
+.report-item{background:var(--noir3);border:1px solid rgba(255,255,255,.04);border-radius:8px;padding:12px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s;text-decoration:none}
+.report-item:hover{border-color:rgba(201,168,76,.25)}
+.ri-icon{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ri-info{flex:1}
+.ri-name{font-size:13px;color:var(--cream);font-weight:400}
+.ri-meta{font-size:11px;color:var(--gris);margin-top:2px}
+.ri-arrow{color:var(--gris);font-size:14px}
+
+@media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1024px){.sidebar{display:none}.main{margin-left:0}.grid-2{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.15);border-radius:2px}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-vs-mark">VS Marketing</div>
+    <div class="sb-client-avatar">C</div>
+    <div class="sb-client-name">Clínica Vida</div>
+    <div class="sb-client-seg">Clínica / Saúde · Tráfego + Conteúdo</div>
+    <div class="sb-progress-wrap">
+      <div class="sb-prog-label"><span>Progresso geral</span><span>40%</span></div>
+      <div class="sb-prog-bar"><div class="sb-prog-fill" style="width:40%"></div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Visão Geral</div>
+    <a href="index.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Dashboard
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Etapas do Projeto</div>
+    <a href="onboarding.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13.5c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Onboarding & Extração
+      <div class="sb-item-status status-done"></div>
+    </a>
+    <a href="conteudo.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 3h10M3 6h7M3 9h10M3 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Planner de Conteúdo
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="trafego.html" class="sb-item active">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tráfego Pago
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="landing.html" class="sb-item locked">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 13V7l5-5 5 5v6M6 13v-4h4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Landing Page
+      <div class="sb-item-status status-pending"></div>
+    </a>
+    <a href="crm/dashboard_crm_vs.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12V4a1 1 0 011-1h10a1 1 0 011 1v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 12h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      CRM Comercial
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Suporte</div>
+    <a href="#" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13z" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.5v3M8 10.5v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Suporte
+    </a>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-contact">Dúvidas? Fale com a equipe<br><a href="#">WhatsApp →</a></div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" class="tb-root">Área do Cliente</a>
+      <span class="tb-sep">/</span>
+      <span class="tb-current">Tráfego Pago</span>
+    </div>
+    <div class="topbar-right">
+      <div class="period-tabs">
+        <button class="pt-tab" onclick="setPeriod('7d',this)">7d</button>
+        <button class="pt-tab active" onclick="setPeriod('30d',this)">30d</button>
+        <button class="pt-tab" onclick="setPeriod('90d',this)">90d</button>
+      </div>
+      <a href="#" class="btn btn-ghost" style="font-size:12px">↓ Relatório PDF</a>
+      <a href="../login.html" class="btn btn-ghost" style="font-size:12px">Sair</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="ph-left">
+        <div class="ph-eyebrow"><span class="ph-dot"></span>Campanhas ativas</div>
+        <h1 class="ph-title">Tráfego Pago</h1>
+        <p class="ph-sub">Resultados das campanhas de Meta Ads e Google Ads. Dados atualizados diariamente.</p>
+      </div>
+    </div>
+
+    <!-- KPI GRID -->
+    <div class="kpi-grid">
+      <div class="kpi-card" style="--kpi-color:var(--gold)">
+        <div class="kpi-label">Investimento</div>
+        <div class="kpi-n">R$<span style="font-size:30px;font-family:var(--f-d)">3.200</span></div>
+        <div class="kpi-delta delta-flat">Março 2025</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--blue)">
+        <div class="kpi-label">Impressões</div>
+        <div class="kpi-n">148<span style="font-size:15px">.6k</span></div>
+        <div class="kpi-delta delta-up">↑ 23% vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--green)">
+        <div class="kpi-label">Cliques</div>
+        <div class="kpi-n">4<span style="font-size:15px">.812</span></div>
+        <div class="kpi-delta delta-up">↑ 18% vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--purple)">
+        <div class="kpi-label">CTR médio</div>
+        <div class="kpi-n">3<span style="font-size:15px">.24%</span></div>
+        <div class="kpi-delta delta-up">↑ 0.8pp vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--amber)">
+        <div class="kpi-label">CPC médio</div>
+        <div class="kpi-n">R$<span style="font-size:26px;font-family:var(--f-d)">0,66</span></div>
+        <div class="kpi-delta delta-up">↓ 12% vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--red)">
+        <div class="kpi-label">Leads gerados</div>
+        <div class="kpi-n">187</div>
+        <div class="kpi-delta delta-up">↑ 31% vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--gold)">
+        <div class="kpi-label">CPL (custo por lead)</div>
+        <div class="kpi-n">R$<span style="font-size:26px;font-family:var(--f-d)">17,11</span></div>
+        <div class="kpi-delta delta-up">↓ 18% vs fev</div>
+      </div>
+      <div class="kpi-card" style="--kpi-color:var(--green)">
+        <div class="kpi-label">ROAS estimado</div>
+        <div class="kpi-n">4<span style="font-size:15px">.8x</span></div>
+        <div class="kpi-delta delta-up">↑ 0.6x vs fev</div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE CHART -->
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Evolução de leads — últimos 30 dias</div>
+        <div class="chart-legend">
+          <div class="cl-item"><div class="cl-dot" style="background:var(--gold)"></div>Meta Ads</div>
+          <div class="cl-item"><div class="cl-dot" style="background:var(--blue)"></div>Google Ads</div>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart-svg" viewBox="0 0 900 180" preserveAspectRatio="none">
+          <!-- Grid lines -->
+          <line x1="0" y1="45" x2="900" y2="45" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <line x1="0" y1="90" x2="900" y2="90" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <line x1="0" y1="135" x2="900" y2="135" stroke="rgba(255,255,255,.04)" stroke-width="1"/>
+          <!-- Meta Ads area -->
+          <path d="M0,140 L30,130 L60,120 L90,110 L120,105 L150,95 L180,90 L210,85 L240,80 L270,75 L300,70 L330,65 L360,60 L390,55 L420,50 L450,45 L480,48 L510,42 L540,38 L570,35 L600,30 L630,32 L660,28 L690,25 L720,22 L750,20 L780,18 L810,15 L840,12 L870,10 L900,8 L900,180 L0,180 Z" fill="rgba(46,125,88,.08)" stroke="none"/>
+          <path d="M0,140 L30,130 L60,120 L90,110 L120,105 L150,95 L180,90 L210,85 L240,80 L270,75 L300,70 L330,65 L360,60 L390,55 L420,50 L450,45 L480,48 L510,42 L540,38 L570,35 L600,30 L630,32 L660,28 L690,25 L720,22 L750,20 L780,18 L810,15 L840,12 L870,10 L900,8" fill="none" stroke="var(--gold)" stroke-width="2"/>
+          <!-- Google Ads -->
+          <path d="M0,160 L30,155 L60,150 L90,145 L120,148 L150,140 L180,138 L210,135 L240,132 L270,128 L300,125 L330,120 L360,118 L390,115 L420,112 L450,110 L480,108 L510,105 L540,102 L570,100 L600,98 L630,96 L660,94 L690,92 L720,90 L750,88 L780,86 L810,84 L840,82 L870,80 L900,78" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5,3"/>
+          <!-- Dots -->
+          <circle cx="900" cy="8" r="4" fill="var(--gold)"/>
+          <circle cx="900" cy="78" r="4" fill="var(--blue)"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- CAMPAIGNS + PLACEMENTS -->
+    <div class="grid-2">
+
+      <!-- Campanhas ativas -->
+      <div class="card">
+        <div class="card-title">Campanhas ativas</div>
+        <table class="camp-table">
+          <thead>
+            <tr>
+              <th>Campanha</th>
+              <th>Status</th>
+              <th>Investido</th>
+              <th>Leads</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="camp-name">Visagismo — Leads</div>
+                <div style="font-size:11px;color:var(--gris)">Meta Ads · Conversão</div>
+              </td>
+              <td><span class="camp-status cs-ativa">● Ativa</span></td>
+              <td>R$1.400</td>
+              <td>
+                <div class="camp-bar-wrap">
+                  <div class="camp-bar"><div class="camp-bar-fill" style="width:72%;background:var(--gold)"></div></div>
+                  <span style="font-size:12px;color:var(--cream2)">87</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="camp-name">Colorimetria — Topo</div>
+                <div style="font-size:11px;color:var(--gris)">Meta Ads · Alcance</div>
+              </td>
+              <td><span class="camp-status cs-ativa">● Ativa</span></td>
+              <td>R$600</td>
+              <td>
+                <div class="camp-bar-wrap">
+                  <div class="camp-bar"><div class="camp-bar-fill" style="width:35%;background:var(--blue)"></div></div>
+                  <span style="font-size:12px;color:var(--cream2)">42</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="camp-name">Transformação — Branding</div>
+                <div style="font-size:11px;color:var(--gris)">Meta Ads · Engajamento</div>
+              </td>
+              <td><span class="camp-status cs-otimizando">⟳ Otimizando</span></td>
+              <td>R$500</td>
+              <td>
+                <div class="camp-bar-wrap">
+                  <div class="camp-bar"><div class="camp-bar-fill" style="width:25%;background:var(--amber)"></div></div>
+                  <span style="font-size:12px;color:var(--cream2)">31</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="camp-name">Visagismo — Google</div>
+                <div style="font-size:11px;color:var(--gris)">Google Ads · Pesquisa</div>
+              </td>
+              <td><span class="camp-status cs-ativa">● Ativa</span></td>
+              <td>R$700</td>
+              <td>
+                <div class="camp-bar-wrap">
+                  <div class="camp-bar"><div class="camp-bar-fill" style="width:22%;background:var(--green)"></div></div>
+                  <span style="font-size:12px;color:var(--cream2)">27</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Funil de conversão -->
+      <div class="card">
+        <div class="card-title">Funil de conversão</div>
+        <div class="conv-funnel">
+          <div class="cf-step">
+            <div class="cf-label">Impressões</div>
+            <div class="cf-bar-wrap">
+              <div class="cf-bar-fill" style="width:100%;background:linear-gradient(90deg,rgba(75,110,140,.4),rgba(75,110,140,.2))">
+                <span style="color:var(--cream2)">148.600</span>
+              </div>
+            </div>
+            <div class="cf-val" style="color:var(--cream2)">100%</div>
+          </div>
+          <div style="display:flex;justify-content:center;color:var(--gris);font-size:12px;padding:2px 0">↓</div>
+          <div class="cf-step">
+            <div class="cf-label">Cliques</div>
+            <div class="cf-bar-wrap">
+              <div class="cf-bar-fill" style="width:3.2%;background:linear-gradient(90deg,rgba(201,168,76,.5),rgba(201,168,76,.2));min-width:80px">
+                <span style="color:var(--gold)">4.812</span>
+              </div>
+            </div>
+            <div class="cf-val" style="color:var(--gold)">3.2%</div>
+          </div>
+          <div style="display:flex;justify-content:center;color:var(--gris);font-size:12px;padding:2px 0">↓</div>
+          <div class="cf-step">
+            <div class="cf-label">Leads</div>
+            <div class="cf-bar-wrap">
+              <div class="cf-bar-fill" style="width:1.2%;background:linear-gradient(90deg,rgba(75,140,106,.5),rgba(75,140,106,.2));min-width:60px">
+                <span style="color:#7fcfa8">187</span>
+              </div>
+            </div>
+            <div class="cf-val" style="color:#7fcfa8">3.9%</div>
+          </div>
+          <div style="display:flex;justify-content:center;color:var(--gris);font-size:12px;padding:2px 0">↓</div>
+          <div class="cf-step">
+            <div class="cf-label">Reuniões</div>
+            <div class="cf-bar-wrap">
+              <div class="cf-bar-fill" style="width:0.5%;background:linear-gradient(90deg,rgba(123,109,201,.5),rgba(123,109,201,.2));min-width:48px">
+                <span style="color:#b0a5e8">34</span>
+              </div>
+            </div>
+            <div class="cf-val" style="color:#b0a5e8">18%</div>
+          </div>
+          <div style="display:flex;justify-content:center;color:var(--gris);font-size:12px;padding:2px 0">↓</div>
+          <div class="cf-step">
+            <div class="cf-label">Vendas</div>
+            <div class="cf-bar-wrap">
+              <div class="cf-bar-fill" style="width:0.15%;background:linear-gradient(90deg,rgba(201,124,75,.5),rgba(201,124,75,.2));min-width:40px">
+                <span style="color:#dfa880">11</span>
+              </div>
+            </div>
+            <div class="cf-val" style="color:#dfa880">32%</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PLACEMENTS + REPORTS -->
+    <div class="grid-2">
+
+      <!-- Distribuição por plataforma -->
+      <div class="card">
+        <div class="card-title">Distribuição por plataforma</div>
+        <div class="placement-item">
+          <div class="pl-left">
+            <div class="pl-icon" style="background:var(--red2)">📸</div>
+            <div>
+              <div class="pl-name">Instagram Feed</div>
+              <div class="pl-pct">38% do investimento</div>
+            </div>
+          </div>
+          <div>
+            <div class="pl-val">71 leads</div>
+            <div class="pl-label">CPL R$17,18</div>
+            <div class="pl-bar"><div class="pl-bar-fill" style="width:76%;background:var(--red)"></div></div>
+          </div>
+        </div>
+        <div class="placement-item">
+          <div class="pl-left">
+            <div class="pl-icon" style="background:var(--purple2)">🎬</div>
+            <div>
+              <div class="pl-name">Instagram Reels</div>
+              <div class="pl-pct">31% do investimento</div>
+            </div>
+          </div>
+          <div>
+            <div class="pl-val">62 leads</div>
+            <div class="pl-label">CPL R$16,00</div>
+            <div class="pl-bar"><div class="pl-bar-fill" style="width:62%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+        <div class="placement-item">
+          <div class="pl-left">
+            <div class="pl-icon" style="background:var(--blue2)">📘</div>
+            <div>
+              <div class="pl-name">Facebook Feed</div>
+              <div class="pl-pct">19% do investimento</div>
+            </div>
+          </div>
+          <div>
+            <div class="pl-val">27 leads</div>
+            <div class="pl-label">CPL R$22,60</div>
+            <div class="pl-bar"><div class="pl-bar-fill" style="width:38%;background:var(--blue)"></div></div>
+          </div>
+        </div>
+        <div class="placement-item">
+          <div class="pl-left">
+            <div class="pl-icon" style="background:var(--green2)">🔍</div>
+            <div>
+              <div class="pl-name">Google Pesquisa</div>
+              <div class="pl-pct">12% do investimento</div>
+            </div>
+          </div>
+          <div>
+            <div class="pl-val">27 leads</div>
+            <div class="pl-label">CPL R$14,30</div>
+            <div class="pl-bar"><div class="pl-bar-fill" style="width:27%;background:var(--green)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Relatórios -->
+      <div class="card">
+        <div class="card-title">Relatórios disponíveis</div>
+        <a href="#" class="report-item">
+          <div class="ri-icon" style="background:var(--gold2)">📊</div>
+          <div class="ri-info">
+            <div class="ri-name">Relatório completo — Março 2025</div>
+            <div class="ri-meta">Meta Ads + Google Ads · R$3.200 investido · 187 leads</div>
+          </div>
+          <div class="ri-arrow">↓</div>
+        </a>
+        <a href="#" class="report-item">
+          <div class="ri-icon" style="background:var(--blue2)">📊</div>
+          <div class="ri-info">
+            <div class="ri-name">Relatório completo — Fevereiro 2025</div>
+            <div class="ri-meta">Meta Ads · R$2.000 investido · 143 leads</div>
+          </div>
+          <div class="ri-arrow">↓</div>
+        </a>
+        <a href="#" class="report-item" style="margin-top:12px;border-color:rgba(201,168,76,.2)">
+          <div class="ri-icon" style="background:var(--gold2)">✦</div>
+          <div class="ri-info">
+            <div class="ri-name">Estratégia de tráfego — Q1 2025</div>
+            <div class="ri-meta">Planejamento e objetivos do trimestre</div>
+          </div>
+          <div class="ri-arrow">→</div>
+        </a>
+        <div style="margin-top:14px;padding:14px;background:var(--noir3);border-radius:8px;border:1px solid rgba(255,255,255,.04)">
+          <div style="font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--gris);margin-bottom:6px">Próxima reunião de resultados</div>
+          <div style="font-size:14px;color:var(--cream);font-family:var(--f-d)">Quarta, 02 Abril 2025</div>
+          <div style="font-size:12px;color:var(--gris);margin-top:3px">10h00 · Google Meet · Revisão de março</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+
+<script>
+function setPeriod(p, btn) {
+  document.querySelectorAll('.pt-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

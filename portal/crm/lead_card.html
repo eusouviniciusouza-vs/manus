@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lead Card — Ana Lima</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1A1A1A;--surface:#212121;--surface-2:#272727;--surface-3:#2E2E2E;
+  --border:rgba(255,255,255,0.07);--border-h:rgba(201,168,76,0.3);
+  --cream:#EAF0EB;--cream-dim:rgba(245,240,232,0.55);--cream-faint:rgba(245,240,232,0.08);
+  --or:#2E7D58;--or-dim:rgba(201,168,76,0.16);--or-faint:rgba(201,168,76,0.07);
+  --gris:#8C8C8C;--gris-dim:rgba(140,140,140,0.15);
+  --danger:#C84B4B;--danger-dim:rgba(200,75,75,0.14);
+  --success:#3DAD72;--success-dim:rgba(75,140,106,0.14);
+  --sidebar-w:220px;--font-d:'Cormorant Garamond',Georgia,serif;--font-ui:'DM Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--cream);font-family:var(--font-ui);font-size:14px;}
+
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.sb-brand{padding:26px 22px 20px;border-bottom:1px solid var(--border);}
+.brand-row{display:flex;align-items:center;gap:9px;}
+.brand-dot{width:26px;height:26px;border-radius:4px;background:var(--or);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:600;font-size:13px;color:#080F0C;flex-shrink:0;}
+.brand-name{font-family:var(--font-d);font-weight:500;font-size:17px;color:var(--cream);}
+.brand-sub{font-size:10.5px;color:var(--gris);letter-spacing:0.07em;text-transform:uppercase;margin-top:3px;}
+.sb-nav{flex:1;padding:14px 10px;overflow-y:auto;}
+.nl{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--gris);padding:0 12px;margin:16px 0 5px;}
+.ni{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:6px;color:rgba(245,240,232,0.42);font-size:13px;cursor:pointer;transition:all .15s;margin-bottom:1px;text-decoration:none;}
+.ni:hover{background:var(--cream-faint);color:var(--cream-dim);}
+.ni.active{background:var(--or-dim);color:var(--or);}
+.ni svg{width:15px;height:15px;opacity:0.5;flex-shrink:0;}
+.ni.active svg{opacity:1;}
+.sb-footer{padding:14px 14px 18px;border-top:1px solid var(--border);}
+.av-row{display:flex;align-items:center;gap:9px;}
+.av{width:28px;height:28px;border-radius:50%;background:var(--or-dim);border:1px solid var(--or);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--or);flex-shrink:0;}
+
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column;}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(26,26,26,0.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.back-btn{display:flex;align-items:center;gap:7px;color:var(--gris);font-size:13px;cursor:pointer;transition:color .15s;text-decoration:none;}
+.back-btn:hover{color:var(--or);}
+.topbar-title{font-family:var(--font-d);font-size:20px;font-weight:300;color:var(--cream);}
+.topbar-title span{color:var(--or);font-style:italic;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.btn-ghost{padding:6px 13px;border-radius:7px;font-size:12.5px;font-family:var(--font-ui);border:1px solid var(--border);background:transparent;color:var(--cream-dim);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.btn-ghost:hover{border-color:var(--border-h);color:var(--or);}
+.btn-primary{padding:7px 14px;border-radius:7px;font-size:12.5px;font-family:var(--font-ui);border:none;background:var(--or);color:#080F0C;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:6px;transition:opacity .15s;}
+.btn-primary:hover{opacity:.88;}
+.btn-danger{padding:6px 13px;border-radius:7px;font-size:12.5px;font-family:var(--font-ui);border:1px solid rgba(200,75,75,0.3);background:transparent;color:#EB5757;cursor:pointer;display:flex;align-items:center;gap:6px;}
+
+.content{padding:24px 28px 48px;display:grid;grid-template-columns:1fr 340px;gap:20px;flex:1;}
+
+.lead-left{display:flex;flex-direction:column;gap:16px;}
+
+.hero{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px 24px;}
+.hero-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px;}
+.hero-avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--or-dim),rgba(201,168,76,0.05));border:1px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:22px;font-weight:300;color:var(--or);flex-shrink:0;}
+.hero-info{flex:1;}
+.hero-name{font-family:var(--font-d);font-size:26px;font-weight:300;color:var(--cream);line-height:1.1;}
+.hero-meta{display:flex;align-items:center;gap:10px;margin-top:5px;flex-wrap:wrap;}
+.hero-tag{font-size:11.5px;padding:3px 9px;border-radius:4px;}
+.tag-hot{background:rgba(200,75,75,0.12);color:#EB5757;}
+.tag-insta{background:rgba(193,53,132,0.12);color:#C13584;}
+.tag-wpp{background:rgba(37,211,102,0.12);color:#25D366;}
+.tag-form{background:rgba(91,155,213,0.12);color:#5B9BD5;}
+.hero-actions{display:flex;gap:8px;margin-top:4px;}
+.action-btn{padding:6px 13px;border-radius:6px;font-size:12.5px;font-family:var(--font-ui);border:1px solid var(--border);background:transparent;color:var(--cream-dim);cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px;}
+.action-btn:hover{border-color:var(--border-h);color:var(--or);}
+.action-btn.wpp{border-color:rgba(37,211,102,0.25);color:#25D366;}
+.action-btn.wpp:hover{background:rgba(37,211,102,0.08);}
+
+.info-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.info-cell{background:var(--surface-2);border-radius:7px;padding:12px 14px;}
+.info-label{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:5px;}
+.info-value{font-size:13.5px;color:var(--cream);}
+.info-value.or{color:var(--or);font-family:var(--font-d);font-size:16px;}
+
+.stage-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.section-title{font-family:var(--font-d);font-size:15px;font-weight:400;color:var(--cream);margin-bottom:14px;}
+.stage-track{display:flex;align-items:center;gap:0;position:relative;}
+.stage-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;}
+.stage-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border);background:var(--bg);transition:all .2s;position:relative;z-index:2;}
+.stage-step.done .stage-dot{background:var(--or);border-color:var(--or);}
+.stage-step.active .stage-dot{background:var(--or);border-color:var(--or);box-shadow:0 0 0 4px var(--or-dim);}
+.stage-step.lost .stage-dot{background:var(--danger);border-color:var(--danger);}
+.stage-line{position:absolute;top:7px;left:7%;right:7%;height:2px;background:var(--surface-3);z-index:1;}
+.stage-line-fill{position:absolute;top:7px;left:7%;height:2px;background:var(--or);z-index:1;transition:width .4s ease;width:45%;}
+.stage-label{font-size:10.5px;color:var(--gris);text-align:center;line-height:1.3;}
+.stage-step.done .stage-label,.stage-step.active .stage-label{color:var(--cream-dim);}
+
+.history-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;flex:1;}
+.timeline{display:flex;flex-direction:column;gap:0;}
+.tl-item{display:flex;gap:14px;padding-bottom:16px;position:relative;}
+.tl-item:not(:last-child)::before{content:'';position:absolute;left:15px;top:28px;bottom:0;width:1px;background:var(--border);}
+.tl-icon{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1;}
+.tl-body{flex:1;padding-top:5px;}
+.tl-title{font-size:13px;color:var(--cream);margin-bottom:3px;}
+.tl-desc{font-size:12px;color:var(--gris);line-height:1.5;}
+.tl-time{font-size:11px;color:var(--gris);margin-top:4px;}
+.tl-note{background:var(--surface-2);border-left:2px solid var(--or);border-radius:0 6px 6px 0;padding:8px 12px;margin-top:6px;font-size:12.5px;color:var(--cream-dim);font-style:italic;line-height:1.5;}
+
+.note-input-wrap{display:flex;gap:8px;margin-top:8px;}
+.note-input{flex:1;padding:9px 13px;background:var(--surface-2);border:1px solid var(--border);border-radius:7px;color:var(--cream);font-size:13px;font-family:var(--font-ui);outline:none;resize:none;}
+.note-input::placeholder{color:var(--gris);}
+.note-input:focus{border-color:rgba(201,168,76,0.3);}
+
+.lead-right{display:flex;flex-direction:column;gap:14px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;}
+.panel-title{font-family:var(--font-d);font-size:15px;font-weight:400;color:var(--cream);margin-bottom:14px;}
+.field-row{margin-bottom:12px;}
+.field-label{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:4px;}
+.field-value{font-size:13px;color:var(--cream);}
+.field-select{width:100%;padding:8px 11px;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;color:var(--cream);font-size:13px;font-family:var(--font-ui);outline:none;cursor:pointer;}
+.field-select:focus{border-color:rgba(201,168,76,0.3);}
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.quick-actions{display:flex;flex-direction:column;gap:7px;}
+.qa-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:7px;background:var(--surface-2);border:1px solid var(--border);color:var(--cream-dim);font-size:13px;cursor:pointer;transition:all .15s;}
+.qa-btn:hover{border-color:var(--border-h);color:var(--or);}
+.qa-btn svg{width:15px;height:15px;opacity:0.6;flex-shrink:0;}
+.qa-btn:hover svg{opacity:1;}
+.qa-label{flex:1;}
+.qa-badge{font-size:11px;padding:2px 7px;border-radius:10px;background:var(--or-dim);color:var(--or);}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="brand-row"><div class="brand-dot">V</div><div><div class="brand-name">Vinicius Studio</div></div></div>
+    <div class="brand-sub">Área comercial</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nl">Vendas</div>
+    <a class="ni" href="dashboard_crm_vs.html"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".9"/><rect x="9" y="1" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="1" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".6"/><rect x="9" y="9" width="6" height="6" rx="1.5" fill="currentColor" opacity=".4"/></svg>Dashboard</a>
+    <a class="ni active" href="pipeline_kanban.html"><svg viewBox="0 0 16 16" fill="none"><rect x="1" y="4" width="3" height="9" rx="1" fill="currentColor"/><rect x="6" y="6" width="3" height="7" rx="1" fill="currentColor"/><rect x="11" y="2" width="3" height="11" rx="1" fill="currentColor"/></svg>Pipelines</a>
+    <a class="ni" href="#"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 13.5c0-2.5 2.7-4.5 6-4.5s6 2 6 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Leads e contatos</a>
+    <div class="nl">Comunicação</div>
+    <a class="ni" href="inbox.html"><svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>Inbox<span style="margin-left:auto;background:var(--or);color:#080F0C;border-radius:10px;padding:1px 6px;font-size:10px;font-weight:500;">5</span></a>
+    <div class="nl">Agência</div>
+    <a class="ni" href="../index.html"><svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>Meu projeto</a>
+  </nav>
+  <div class="sb-footer"><div class="av-row"><div class="av">CS</div><div><div style="font-size:12.5px;color:var(--cream);">Caio Silva</div><div style="font-size:11px;color:var(--gris);">Cliente</div></div></div></div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <a class="back-btn" href="pipeline_kanban.html">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Pipelines
+      </a>
+      <span style="color:var(--border);font-size:16px;">/</span>
+      <div class="topbar-title">Ana Lima — <span>Consulta de visagismo</span></div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn-danger">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 4h10M6 4V2h4v2M7 7v5M9 7v5M4 4l.5 9h7L12 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Marcar como perdido
+      </button>
+      <button class="btn-ghost">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 10v3h3l8-8-3-3-8 8z" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Editar
+      </button>
+      <button class="btn-primary">✓ Marcar como fechado</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="lead-left">
+
+      <div class="hero">
+        <div class="hero-top">
+          <div class="hero-avatar">AL</div>
+          <div class="hero-info">
+            <div class="hero-name">Ana Lima</div>
+            <div class="hero-meta">
+              <span class="hero-tag tag-hot">Hot</span>
+              <span class="hero-tag tag-insta">Instagram</span>
+              <span style="font-size:11.5px;color:var(--gris);">Entrou há 2 dias</span>
+            </div>
+            <div class="hero-actions" style="margin-top:12px;">
+              <button class="action-btn wpp">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm-1 9.5l4-4-1-1-3 3-1-1-1 1 2 2z" fill="currentColor" opacity=".7"/></svg>
+                WhatsApp
+              </button>
+              <button class="action-btn">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2a6 6 0 110 12A6 6 0 018 2zm0 2v4l3 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                Agendar reunião
+              </button>
+              <button class="action-btn">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+                Enviar mensagem
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="info-grid">
+          <div class="info-cell">
+            <div class="info-label">Telefone</div>
+            <div class="info-value">(11) 99123-4567</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">E-mail</div>
+            <div class="info-value" style="font-size:12.5px;">ana.lima@email.com</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Produto</div>
+            <div class="info-value">Consulta visagismo</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Valor</div>
+            <div class="info-value or">R$ 300</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Origem</div>
+            <div class="info-value" style="color:#C13584;">Instagram</div>
+          </div>
+          <div class="info-cell">
+            <div class="info-label">Reunião</div>
+            <div class="info-value" style="font-size:12.5px;color:#5B9BD5;">Amanhã, 10h</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-section">
+        <div class="section-title">Estágio no pipeline</div>
+        <div class="stage-track">
+          <div class="stage-line"></div>
+          <div class="stage-line-fill" style="width:37%;"></div>
+          <div class="stage-step done"><div class="stage-dot"></div><div class="stage-label">Novo<br>lead</div></div>
+          <div class="stage-step done"><div class="stage-dot"></div><div class="stage-label">Contato<br>feito</div></div>
+          <div class="stage-step active"><div class="stage-dot"></div><div class="stage-label">Reunião<br>agendada</div></div>
+          <div class="stage-step"><div class="stage-dot"></div><div class="stage-label">Proposta<br>enviada</div></div>
+          <div class="stage-step"><div class="stage-dot"></div><div class="stage-label">Nego-<br>ciação</div></div>
+          <div class="stage-step"><div class="stage-dot"></div><div class="stage-label">Fecha-<br>mento</div></div>
+        </div>
+      </div>
+
+      <div class="history-section">
+        <div class="section-title">Histórico de interações</div>
+        <div class="timeline">
+          <div class="tl-item">
+            <div class="tl-icon" style="background:rgba(193,53,132,0.12);">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="3" stroke="#C13584" stroke-width="1.3"/><circle cx="8" cy="8" r="2.5" stroke="#C13584" stroke-width="1.2"/></svg>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">Lead entrou via Instagram DM</div>
+              <div class="tl-desc">Perguntou sobre valores e disponibilidade para consulta de visagismo.</div>
+              <div class="tl-time">Hoje, 09:14</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon" style="background:rgba(37,211,102,0.1);">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 1a7 7 0 110 14A7 7 0 018 1z" stroke="#25D366" stroke-width="1.3"/><path d="M5.5 8.5l2 2 3-4" stroke="#25D366" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">Primeiro contato realizado — WhatsApp</div>
+              <div class="tl-note">"Olá Ana, vi que você entrou em contato pelo Instagram. Tenho agenda disponível para esta semana. Quando prefere? Tenho horários na terça 14h ou quarta 10h."</div>
+              <div class="tl-time">Hoje, 10:32</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon" style="background:rgba(91,155,213,0.12);">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="10" rx="2" stroke="#5B9BD5" stroke-width="1.3"/><path d="M5 6h6M5 9h4" stroke="#5B9BD5" stroke-width="1.2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">Reunião agendada</div>
+              <div class="tl-desc">Consulta de visagismo agendada para amanhã às 10h. Confirmação enviada via WhatsApp.</div>
+              <div class="tl-time">Hoje, 11:05</div>
+            </div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-icon" style="background:var(--or-dim);">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v4M8 10v4M2 8h4M10 8h4" stroke="var(--or)" stroke-width="1.3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="tl-body">
+              <div class="tl-title">Nota interna adicionada</div>
+              <div class="tl-note">Ana demonstrou muito interesse em pacote completo. Mencionar opções de transformação no final da consulta. Potencial upsell de R$ 1.200.</div>
+              <div class="tl-time">Hoje, 11:20 · <span style="color:var(--or);">Caio Silva</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;padding-top:14px;border-top:1px solid var(--border);">
+          <div class="note-input-wrap">
+            <textarea class="note-input" rows="2" placeholder="Adicionar nota ou observação..."></textarea>
+            <button class="btn-primary" style="align-self:flex-end;padding:8px 14px;">Salvar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="lead-right">
+
+      <div class="panel">
+        <div class="panel-title">Informações do lead</div>
+        <div class="field-row">
+          <div class="field-label">Pipeline</div>
+          <select class="field-select"><option>Consulta de visagismo</option><option>Transformação completa</option><option>Colorimetria</option></select>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Temperatura</div>
+          <select class="field-select"><option>🔥 Hot</option><option>☀️ Warm</option><option>❄️ Cold</option></select>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Responsável</div>
+          <select class="field-select"><option>Caio Silva</option><option>Equipe Caio</option></select>
+        </div>
+        <div class="divider"></div>
+        <div class="field-row">
+          <div class="field-label">Data de entrada</div>
+          <div class="field-value">18 mar. 2026</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Último contato</div>
+          <div class="field-value">Hoje, 11:05</div>
+        </div>
+        <div class="field-row">
+          <div class="field-label">Próxima ação</div>
+          <div class="field-value" style="color:#5B9BD5;">Reunião amanhã 10h</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Ações rápidas</div>
+        <div class="quick-actions">
+          <div class="qa-btn">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 1a7 7 0 110 14A7 7 0 018 1zm0 2.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" fill="currentColor" opacity=".3"/><path d="M8 5v3.5l2 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <span class="qa-label">Agendar reunião</span>
+          </div>
+          <div class="qa-btn">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2 3h12a1 1 0 011 1v6a1 1 0 01-1 1H5l-3 2V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+            <span class="qa-label">Enviar proposta</span>
+          </div>
+          <div class="qa-btn">
+            <svg viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8h6M5 5h6M5 11h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            <span class="qa-label">Gerar contrato</span>
+            <span class="qa-badge">Novo</span>
+          </div>
+          <div class="qa-btn">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 4.5H14l-3.7 2.7 1.4 4.3L8 11 4.3 13.5l1.4-4.3L2 6.5h4.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+            <span class="qa-label">Fazer follow-up</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Histórico de reuniões</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="background:var(--surface-2);border-radius:7px;padding:10px 12px;border:1px solid var(--border);">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;color:var(--cream);">Consulta inicial</span>
+              <span style="font-size:11px;background:rgba(91,155,213,0.12);color:#5B9BD5;padding:2px 7px;border-radius:4px;">Agendada</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--gris);margin-top:4px;">Amanhã · 10:00 · Google Meet</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Marketing — Landing Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --noir:#0A0A0A;--noir2:#0F0F0F;--noir3:#151515;--noir4:#1C1C1C;--noir5:#222;
+  --cream:#EAF0EB;--cream2:rgba(245,240,232,.6);--cream3:rgba(245,240,232,.12);--cream4:rgba(245,240,232,.05);
+  --gold:#2E7D58;--gold2:rgba(201,168,76,.18);--gold3:rgba(201,168,76,.07);
+  --gris:#6A6050;--green:#3DAD72;--green2:rgba(61,173,114,.15);
+  --red:#C84B4B;--red2:rgba(200,75,75,.15);
+  --blue:#4B6E8C;--blue2:rgba(75,110,140,.15);
+  --amber:#C97C4B;--amber2:rgba(201,124,75,.15);
+  --purple:#7B6DC9;--purple2:rgba(123,109,201,.15);
+  --f-d:'Cormorant Garamond',Georgia,serif;--f-ui:'DM Sans',sans-serif;--sidebar:230px;
+}
+html,body{height:100%;background:var(--noir);color:var(--cream);font-family:var(--f-ui);font-size:13.5px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);background:var(--noir2);border-right:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;z-index:200}
+.sb-top{padding:28px 22px 22px;border-bottom:1px solid rgba(255,255,255,.04)}
+.sb-vs-mark{font-family:var(--f-d);font-size:11px;font-weight:500;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin-bottom:18px}
+.sb-client-avatar{width:42px;height:42px;border-radius:10px;background:var(--gold2);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-size:18px;font-weight:600;color:var(--gold);margin-bottom:10px}
+.sb-client-name{font-family:var(--f-d);font-size:17px;font-weight:400;color:var(--cream);line-height:1.2}
+.sb-client-seg{font-size:11px;color:var(--gris);margin-top:3px}
+.sb-progress-wrap{margin-top:16px}
+.sb-prog-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--gris);margin-bottom:6px}
+.sb-prog-bar{height:3px;background:var(--noir4);border-radius:2px;overflow:hidden}
+.sb-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),#e0c070)}
+.sb-nav{flex:1;padding:14px 12px;overflow-y:auto}
+.sb-sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:0 10px;margin:20px 0 6px}
+.sb-sec:first-child{margin-top:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;color:rgba(245,240,232,.38);font-size:13px;cursor:pointer;transition:all .15s;margin-bottom:2px;text-decoration:none;border-left:2px solid transparent}
+.sb-item:hover{background:var(--cream4);color:var(--cream2)}
+.sb-item.active{background:var(--gold2);color:var(--gold);border-left-color:var(--gold)}
+.sb-item.locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.sb-icon{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-item.active .sb-icon{opacity:1}
+.sb-item-status{margin-left:auto;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.status-done{background:var(--green)}
+.status-active{background:var(--gold);animation:pulse2 2s infinite}
+.status-pending{background:var(--noir5);border:1px solid var(--gris)}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-footer{padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.04)}
+.sb-contact{font-size:11px;color:var(--gris);line-height:1.6}
+.sb-contact a{color:var(--gold);text-decoration:none}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.04);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px}
+.tb-root{color:var(--gris);text-decoration:none}
+.tb-sep{color:var(--gris);opacity:.4}
+.tb-current{color:var(--cream);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-family:var(--f-ui);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid;text-decoration:none}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.08);color:var(--cream2)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--noir);font-weight:600}
+.btn-gold:hover{background:#d4b35a}
+.btn-amber{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:600}
+
+/* CONTENT */
+.content{padding:28px 28px 60px;flex:1}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:22px}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--amber2);border:1px solid rgba(201,124,75,.3);color:var(--amber);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.ph-title{font-family:var(--f-d);font-size:clamp(24px,3vw,36px);font-weight:300;color:var(--cream);line-height:1.1;letter-spacing:.01em;margin-bottom:6px}
+.ph-sub{font-size:13px;color:var(--gris);line-height:1.7;font-weight:300}
+
+/* LOCK BANNER */
+.lock-banner{background:rgba(201,124,75,.08);border:1px solid rgba(201,124,75,.2);border-radius:12px;padding:16px 20px;margin-bottom:24px;display:flex;align-items:center;gap:14px}
+.lb-icon{font-size:22px;flex-shrink:0}
+.lb-text{flex:1}
+.lb-title{font-family:var(--f-d);font-size:15px;font-weight:400;color:var(--amber);margin-bottom:3px}
+.lb-sub{font-size:12px;color:var(--gris)}
+.lb-unlock{font-size:12px;color:var(--amber);font-weight:500;white-space:nowrap}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:22px}
+.card-title{font-family:var(--f-d);font-size:15px;font-weight:400;color:var(--cream);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.card-tag{font-family:var(--f-ui);font-size:10px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.tag-done{background:var(--green2);color:#7fcfa8}
+.tag-active{background:var(--gold2);color:var(--gold)}
+.tag-pending{background:var(--noir4);color:var(--gris)}
+.tag-review{background:var(--amber2);color:var(--amber)}
+
+/* STAGES */
+.stage-track{display:flex;flex-direction:column;gap:0;margin-bottom:0}
+.stage-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.stage-item:last-child{border-bottom:none}
+.si-dot-col{display:flex;flex-direction:column;align-items:center;padding-top:3px}
+.si-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.si-line{flex:1;width:1px;background:rgba(255,255,255,.06);margin-top:5px}
+.si-body{flex:1}
+.si-title{font-size:13.5px;color:var(--cream);margin-bottom:3px;font-weight:400}
+.si-desc{font-size:12px;color:var(--gris);line-height:1.5}
+.si-date{font-size:11px;margin-top:5px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px}
+
+/* WIREFRAME */
+.wireframe{background:var(--noir3);border:1px solid rgba(255,255,255,.06);border-radius:10px;overflow:hidden}
+.wf-label{padding:8px 12px;background:var(--noir4);border-bottom:1px solid rgba(255,255,255,.04);font-size:10px;color:var(--gris);display:flex;align-items:center;gap:6px}
+.wf-dot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.1)}
+.wf-body{padding:12px;display:flex;flex-direction:column;gap:6px}
+.wf-block{border-radius:4px;background:rgba(255,255,255,.04)}
+.wf-hero{height:60px;background:linear-gradient(135deg,rgba(46,125,88,.08),rgba(255,255,255,.03));display:flex;align-items:center;justify-content:center;border-radius:4px;flex-direction:column;gap:4px}
+.wf-text-line{height:6px;border-radius:3px;background:rgba(255,255,255,.07)}
+.wf-btn-mock{height:22px;width:80px;border-radius:4px;background:rgba(201,168,76,.2);align-self:center}
+.wf-section{background:rgba(255,255,255,.03);border-radius:4px;padding:8px;display:flex;gap:6px}
+.wf-sec-block{flex:1;height:40px;border-radius:3px;background:rgba(255,255,255,.04)}
+.wf-label-text{font-size:9px;color:var(--gris);text-align:center;padding:4px 0}
+
+/* COPY SECTION */
+.copy-block{background:var(--noir3);border:1px solid rgba(255,255,255,.05);border-radius:8px;padding:14px 16px;margin-bottom:10px}
+.cb-section{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);margin-bottom:8px}
+.cb-content{font-size:13.5px;color:var(--cream2);line-height:1.7}
+.cb-content em{color:var(--gold);font-style:italic}
+.copy-actions{display:flex;gap:6px;margin-top:8px}
+.ca-btn{padding:5px 12px;border-radius:5px;font-size:11.5px;font-weight:500;border:1px solid;cursor:pointer;font-family:var(--f-ui);transition:all .15s}
+.ca-approve{background:transparent;border-color:var(--green);color:var(--green)}
+.ca-approve:hover{background:var(--green2)}
+.ca-approved{background:var(--green2);border-color:var(--green);color:#7fcfa8}
+.ca-comment{background:transparent;border-color:rgba(255,255,255,.1);color:var(--gris)}
+.ca-comment:hover{border-color:var(--amber);color:var(--amber)}
+
+/* CHECKLIST */
+.cl-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.cl-item:last-child{border-bottom:none}
+.cl-check{width:18px;height:18px;border-radius:4px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .2s;border:1.5px solid rgba(255,255,255,.15)}
+.cl-item.done .cl-check{background:var(--green);border-color:var(--green)}
+.cl-item.done .cl-check::after{content:'✓';font-size:10px;color:#fff;font-weight:700}
+.cl-item.done .cl-text{color:var(--gris);text-decoration:line-through}
+.cl-text{font-size:13px;color:var(--cream2);line-height:1.5}
+.cl-sub{font-size:11px;color:var(--gris);margin-top:2px}
+
+/* COMMENT INPUT */
+.comment-input-wrap{background:var(--noir3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px 14px;margin-top:8px}
+.ci-label{font-size:11px;color:var(--gris);margin-bottom:6px}
+.ci-input{width:100%;background:transparent;border:none;outline:none;font-family:var(--f-ui);font-size:13px;color:var(--cream2);resize:none;line-height:1.5;min-height:52px}
+.ci-input::placeholder{color:var(--gris)}
+.ci-footer{display:flex;justify-content:flex-end;margin-top:8px}
+
+@media(max-width:1024px){.sidebar{display:none}.main{margin-left:0}.grid-2{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.15);border-radius:2px}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-vs-mark">VS Marketing</div>
+    <div class="sb-client-avatar">C</div>
+    <div class="sb-client-name">Clínica Vida</div>
+    <div class="sb-client-seg">Clínica / Saúde · Tráfego + Conteúdo</div>
+    <div class="sb-progress-wrap">
+      <div class="sb-prog-label"><span>Progresso geral</span><span>40%</span></div>
+      <div class="sb-prog-bar"><div class="sb-prog-fill" style="width:40%"></div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Visão Geral</div>
+    <a href="index.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Dashboard
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Etapas do Projeto</div>
+    <a href="onboarding.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13.5c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Onboarding & Extração
+      <div class="sb-item-status status-done"></div>
+    </a>
+    <a href="conteudo.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 3h10M3 6h7M3 9h10M3 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Planner de Conteúdo
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="trafego.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tráfego Pago
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="landing.html" class="sb-item active">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 13V7l5-5 5 5v6M6 13v-4h4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Landing Page
+      <div class="sb-item-status status-pending"></div>
+    </a>
+    <a href="crm/dashboard_crm_vs.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12V4a1 1 0 011-1h10a1 1 0 011 1v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 12h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      CRM Comercial
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Suporte</div>
+    <a href="#" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13z" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.5v3M8 10.5v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Suporte
+    </a>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-contact">Dúvidas? Fale com a equipe<br><a href="#">WhatsApp →</a></div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" class="tb-root">Área do Cliente</a>
+      <span class="tb-sep">/</span>
+      <span class="tb-current">Landing Page</span>
+    </div>
+    <div class="topbar-right">
+      <a href="../login.html" class="btn btn-ghost" style="font-size:12px">Sair</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="ph-eyebrow">🔒 Aguardando liberação</div>
+      <h1 class="ph-title">Landing Page</h1>
+      <p class="ph-sub">Sua página de captação de leads será desenvolvida após a conclusão da etapa de conteúdo. Enquanto isso, você já pode revisar a estrutura e a copy proposta.</p>
+    </div>
+
+    <!-- LOCK BANNER -->
+    <div class="lock-banner">
+      <div class="lb-icon">🔒</div>
+      <div class="lb-text">
+        <div class="lb-title">Etapa liberada após aprovação do planner de conteúdo</div>
+        <div class="lb-sub">Você ainda pode revisar a estrutura e copy abaixo. Aprovações feitas aqui serão salvas para quando a etapa iniciar.</div>
+      </div>
+      <div class="lb-unlock">Previsão: Mai 2025</div>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Etapas de desenvolvimento -->
+      <div class="card">
+        <div class="card-title">Etapas de desenvolvimento <span class="card-tag tag-pending">Não iniciado</span></div>
+        <div class="stage-track">
+          <div class="stage-item">
+            <div class="si-dot-col">
+              <div class="si-dot" style="background:var(--gris);border:1.5px solid rgba(255,255,255,.1)"></div>
+              <div class="si-line"></div>
+            </div>
+            <div class="si-body">
+              <div class="si-title">Briefing e estrutura aprovados</div>
+              <div class="si-desc">Definição da oferta principal, público, proposta de valor e CTA da página.</div>
+              <div class="si-date" style="background:var(--noir4);color:var(--gris)">Aguardando</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="si-dot-col">
+              <div class="si-dot" style="background:var(--gris);border:1.5px solid rgba(255,255,255,.1)"></div>
+              <div class="si-line"></div>
+            </div>
+            <div class="si-body">
+              <div class="si-title">Copy aprovada</div>
+              <div class="si-desc">Headline, subtítulo, prova social, benefícios e chamada para ação finalizados com sua revisão.</div>
+              <div class="si-date" style="background:var(--noir4);color:var(--gris)">Aguardando</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="si-dot-col">
+              <div class="si-dot" style="background:var(--gris);border:1.5px solid rgba(255,255,255,.1)"></div>
+              <div class="si-line"></div>
+            </div>
+            <div class="si-body">
+              <div class="si-title">Design e layout finalizados</div>
+              <div class="si-desc">Página diagramada com sua identidade visual, responsiva para mobile e desktop.</div>
+              <div class="si-date" style="background:var(--noir4);color:var(--gris)">Aguardando</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="si-dot-col">
+              <div class="si-dot" style="background:var(--gris);border:1.5px solid rgba(255,255,255,.1)"></div>
+              <div class="si-line"></div>
+            </div>
+            <div class="si-body">
+              <div class="si-title">Revisão final e publicação</div>
+              <div class="si-desc">Aprovação do link de preview antes do deploy. Integração com formulário e CRM.</div>
+              <div class="si-date" style="background:var(--noir4);color:var(--gris)">Aguardando</div>
+            </div>
+          </div>
+          <div class="stage-item">
+            <div class="si-dot-col">
+              <div class="si-dot" style="background:var(--gris);border:1.5px solid rgba(255,255,255,.1)"></div>
+            </div>
+            <div class="si-body">
+              <div class="si-title">Conectada às campanhas de tráfego</div>
+              <div class="si-desc">URL da landing configurada como destino dos anúncios do Meta Ads e Google Ads.</div>
+              <div class="si-date" style="background:var(--noir4);color:var(--gris)">Aguardando</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wireframe preview -->
+      <div class="card">
+        <div class="card-title">Estrutura proposta <span class="card-tag tag-review">Para revisar</span></div>
+        <div class="wireframe">
+          <div class="wf-label">
+            <div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div>
+            <span style="margin-left:4px">clinicavida.com.br/consultoria</span>
+          </div>
+          <div class="wf-body">
+            <div class="wf-hero">
+              <div class="wf-text-line" style="width:60%;margin-bottom:4px"></div>
+              <div class="wf-text-line" style="width:40%;opacity:.5"></div>
+            </div>
+            <div class="wf-label-text">① Hero — Headline + CTA principal</div>
+            <div class="wf-section">
+              <div class="wf-sec-block"></div>
+              <div class="wf-sec-block"></div>
+              <div class="wf-sec-block"></div>
+            </div>
+            <div class="wf-label-text">② Benefícios — 3 colunas</div>
+            <div class="wf-block" style="height:50px;display:flex;align-items:center;justify-content:center">
+              <div class="wf-text-line" style="width:70%"></div>
+            </div>
+            <div class="wf-label-text">③ Prova social — depoimento em destaque</div>
+            <div class="wf-section">
+              <div class="wf-sec-block" style="height:55px"></div>
+              <div style="flex:1;display:flex;flex-direction:column;gap:5px;justify-content:center">
+                <div class="wf-text-line" style="width:80%"></div>
+                <div class="wf-text-line" style="width:60%;opacity:.5"></div>
+                <div class="wf-text-line" style="width:40%;opacity:.3"></div>
+              </div>
+            </div>
+            <div class="wf-label-text">④ Como funciona — passo a passo</div>
+            <div style="height:28px;background:rgba(201,168,76,.15);border-radius:4px;display:flex;align-items:center;justify-content:center">
+              <div class="wf-text-line" style="width:40%;background:rgba(201,168,76,.3)"></div>
+            </div>
+            <div class="wf-label-text">⑤ CTA final — botão de agendamento</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- COPY PREVIEW -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Copy proposta — revise e aprove <span class="card-tag tag-review">Aguardando aprovação</span></div>
+
+      <div class="copy-block">
+        <div class="cb-section">① Headline principal</div>
+        <div class="cb-content" style="font-family:var(--f-d);font-size:22px;font-weight:300">
+          Descubra as cores e o estilo que <em>revelam a sua melhor versão</em>
+        </div>
+        <div class="copy-actions">
+          <button class="ca-btn ca-approve" onclick="approveCopy(this)">Aprovar</button>
+          <button class="ca-btn ca-comment" onclick="showComment(this)">Comentar</button>
+        </div>
+      </div>
+
+      <div class="copy-block">
+        <div class="cb-section">② Subtítulo</div>
+        <div class="cb-content">
+          Consultoria personalizada de visagismo e colorimetria para mulheres que querem se sentir poderosas, autênticas e inconfundíveis — sem precisar de um guarda-roupa novo.
+        </div>
+        <div class="copy-actions">
+          <button class="ca-btn ca-approve" onclick="approveCopy(this)">Aprovar</button>
+          <button class="ca-btn ca-comment" onclick="showComment(this)">Comentar</button>
+        </div>
+      </div>
+
+      <div class="copy-block">
+        <div class="cb-section">③ Benefícios (bullets)</div>
+        <div class="cb-content">
+          ✦ Descubra sua paleta de cores pessoal e pare de errar nas compras<br>
+          ✦ Entenda quais cortes e formas valorizam o seu tipo físico<br>
+          ✦ Vá às compras com segurança — sem dúvidas, sem arrependimentos<br>
+          ✦ Transforme seu guarda-roupa atual sem gastar nada
+        </div>
+        <div class="copy-actions">
+          <button class="ca-btn ca-approve" onclick="approveCopy(this)">Aprovar</button>
+          <button class="ca-btn ca-comment" onclick="showComment(this)">Comentar</button>
+        </div>
+      </div>
+
+      <div class="copy-block" style="margin-bottom:0">
+        <div class="cb-section">④ CTA principal</div>
+        <div class="cb-content" style="font-weight:500">
+          Agendar minha consultoria →
+        </div>
+        <div class="cb-content" style="font-size:11.5px;margin-top:4px;color:var(--gris)">
+          Subtexto: Vagas limitadas · Sem compromisso para a conversa inicial
+        </div>
+        <div class="copy-actions">
+          <button class="ca-btn ca-approve" onclick="approveCopy(this)">Aprovar</button>
+          <button class="ca-btn ca-comment" onclick="showComment(this)">Comentar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHECKLIST DO CLIENTE -->
+    <div class="card">
+      <div class="card-title">O que você precisa nos enviar</div>
+      <div class="cl-item done">
+        <div class="cl-check"></div>
+        <div>
+          <div class="cl-text">Fotos de atendimentos reais (antes/depois)</div>
+          <div class="cl-sub">Recebidas · 12 fotos aprovadas para uso</div>
+        </div>
+      </div>
+      <div class="cl-item done">
+        <div class="cl-check"></div>
+        <div>
+          <div class="cl-text">Depoimentos de clientes</div>
+          <div class="cl-sub">3 depoimentos recebidos por WhatsApp</div>
+        </div>
+      </div>
+      <div class="cl-item" onclick="this.classList.toggle('done')">
+        <div class="cl-check"></div>
+        <div>
+          <div class="cl-text">Aprovação da copy proposta</div>
+          <div class="cl-sub">Revise os blocos acima e clique em "Aprovar"</div>
+        </div>
+      </div>
+      <div class="cl-item" onclick="this.classList.toggle('done')">
+        <div class="cl-check"></div>
+        <div>
+          <div class="cl-text">URL desejada para a landing page</div>
+          <div class="cl-sub">Ex: clinicavida.com.br/consultoria — confirme com seu provedor</div>
+        </div>
+      </div>
+      <div class="cl-item" onclick="this.classList.toggle('done')">
+        <div class="cl-check"></div>
+        <div>
+          <div class="cl-text">Acesso ao domínio ou hospedagem</div>
+          <div class="cl-sub">Dados de acesso para configuração DNS e deploy</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+function approveCopy(btn) {
+  const block = btn.closest('.copy-block');
+  const actions = block.querySelector('.copy-actions');
+  actions.innerHTML = '<div class="ca-btn ca-approved">✓ Copy aprovada</div>';
+}
+function showComment(btn) {
+  const block = btn.closest('.copy-block');
+  if(block.querySelector('.comment-input-wrap')) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'comment-input-wrap';
+  wrap.innerHTML = `
+    <div class="ci-label">Seu comentário para a equipe</div>
+    <textarea class="ci-input" placeholder="Descreva o que gostaria de ajustar..."></textarea>
+    <div class="ci-footer">
+      <button class="btn btn-ghost" style="font-size:12px" onclick="sendComment(this)">Enviar comentário</button>
+    </div>`;
+  block.appendChild(wrap);
+  wrap.querySelector('.ci-input').focus();
+}
+function sendComment(btn) {
+  const wrap = btn.closest('.comment-input-wrap');
+  const val = wrap.querySelector('.ci-input').value.trim();
+  if(!val) return;
+  wrap.innerHTML = '<div style="font-size:12px;color:#7fcfa8;padding:4px 0">✓ Comentário enviado para a equipe VS Marketing.</div>';
+}
+</script>
+</body>
+</html>

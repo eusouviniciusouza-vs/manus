@@ -1,0 +1,19 @@
+# Ambiente
+.env
+.env.local
+.env.production
+
+# IDE / Editor
+.vscode/
+.idea/
+.claude/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node (caso futuro)
+node_modules/

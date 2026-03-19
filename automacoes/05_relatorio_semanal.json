@@ -1,0 +1,166 @@
+{
+  "name": "05 · Relatório Semanal para Clientes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{
+            "field": "weeks",
+            "weeksInterval": 1,
+            "triggerAtDay": [1],
+            "triggerAtHour": 9,
+            "triggerAtMinute": 0
+          }]
+        }
+      },
+      "id": "node-cron-segunda",
+      "name": "Toda Segunda às 9h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [140, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Clientes",
+          "mode": "name"
+        },
+        "options": {
+          "where": {
+            "values": [{ "column": "Status", "value": "Ativo" }]
+          }
+        }
+      },
+      "id": "node-ler-clientes",
+      "name": "Ler Clientes Ativos",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "json",
+        "options": {}
+      },
+      "id": "node-split",
+      "name": "Para cada cliente",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [580, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-leads-semana",
+      "name": "Buscar leads da semana",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [800, 200],
+      "notes": "Filtra leads da última semana para o cliente atual"
+    },
+    {
+      "parameters": {
+        "jsCode": "const clienteNome = $('Para cada cliente').item.json.Empresa;\nconst clienteTel = $('Para cada cliente').item.json.Telefone;\nconst clienteContato = $('Para cada cliente').item.json.Contato;\n\n// Pega leads desta semana (últimos 7 dias)\nconst agora = new Date();\nconst umaSemanaAtras = new Date(agora - 7 * 24 * 60 * 60 * 1000);\n\nconst todosLeads = $input.all();\nconst leadsCliente = todosLeads.filter(l => {\n  const data = new Date(l.json['Data Entrada']);\n  return data >= umaSemanaAtras;\n});\n\nconst total = leadsCliente.length;\nconst reunioes = leadsCliente.filter(l => l.json.Etapa === 'Reunião Agendada').length;\nconst propostas = leadsCliente.filter(l => l.json.Etapa === 'Proposta Enviada').length;\nconst fechados = leadsCliente.filter(l => l.json.Etapa === 'Fechado').length;\n\nreturn [{\n  json: {\n    clienteNome,\n    clienteTel,\n    clienteContato,\n    total_leads: total,\n    reunioes,\n    propostas,\n    fechados,\n    semana: `${umaSemanaAtras.toLocaleDateString('pt-BR')} a ${agora.toLocaleDateString('pt-BR')}`\n  }\n}];"
+      },
+      "id": "node-calcular",
+      "name": "Calcular métricas da semana",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1020, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $json.clienteTel.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"📊 *Resumo da semana — VS Marketing*\\n{{ $json.semana }}\\n\\n┌─────────────────────┐\\n│ 🎯 Leads captados: *{{ $json.total_leads }}*\\n│ 📅 Reuniões agendadas: *{{ $json.reunioes }}*\\n│ 📄 Propostas enviadas: *{{ $json.propostas }}*\\n│ ✅ Vendas fechadas: *{{ $json.fechados }}*\\n└─────────────────────┘\\n\\nAcesse seu portal completo para ver todos os detalhes. Qualquer dúvida, me chama! 💪\"\n  }\n}"
+      },
+      "id": "node-relatorio-whatsapp",
+      "name": "WhatsApp — Relatório semanal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1240, 300]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Relatórios Enviados",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Cliente": "={{ $json.clienteNome }}",
+            "Semana": "={{ $json.semana }}",
+            "Leads": "={{ $json.total_leads }}",
+            "Reuniões": "={{ $json.reunioes }}",
+            "Propostas": "={{ $json.propostas }}",
+            "Fechados": "={{ $json.fechados }}",
+            "Enviado em": "={{ new Date().toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}) }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "node-log-relatorio",
+      "name": "Logar relatório enviado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1460, 300]
+    }
+  ],
+  "connections": {
+    "Toda Segunda às 9h": {
+      "main": [[{ "node": "Ler Clientes Ativos", "type": "main", "index": 0 }]]
+    },
+    "Ler Clientes Ativos": {
+      "main": [[{ "node": "Para cada cliente", "type": "main", "index": 0 }]]
+    },
+    "Para cada cliente": {
+      "main": [[{ "node": "Buscar leads da semana", "type": "main", "index": 0 }]]
+    },
+    "Buscar leads da semana": {
+      "main": [[{ "node": "Calcular métricas da semana", "type": "main", "index": 0 }]]
+    },
+    "Calcular métricas da semana": {
+      "main": [[{ "node": "WhatsApp — Relatório semanal", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Relatório semanal": {
+      "main": [[{ "node": "Logar relatório enviado", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Toda segunda às 9h, busca todos os clientes ativos, calcula as métricas da semana (leads, reuniões, propostas, fechamentos) e envia relatório resumido via WhatsApp para cada cliente. Loga o envio no Sheets.",
+    "trigger": "Cron — Segunda-feira 09:00",
+    "variables": ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"]
+  }
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Platform — Lançamentos</title>
+<link rel="stylesheet" href="shared.css">
+<style>.placeholder-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;gap:16px}.placeholder-icon{width:64px;height:64px;border-radius:16px;background:var(--primary-light);display:flex;align-items:center;justify-content:center;font-size:28px}.placeholder-title{font-size:22px;font-weight:700;color:var(--text)}.placeholder-sub{font-size:14px;color:var(--text-muted);max-width:380px;line-height:1.6}</style>
+</head>
+<body>
+<nav class="sidebar">
+  <div class="sb-brand"><div class="sb-logo"><div class="sb-logo-mark">VS</div><div><div class="sb-logo-name">VS Platform</div><div class="sb-logo-sub">Agency Hub</div></div></div></div>
+  <div class="sb-nav">
+    <a href="index.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/></svg>Início</a>
+    <div class="sb-group-hd" onclick="toggleGroup('clientes')"><svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 13c0-2.21 2.015-4 4.5-4s4.5 1.79 4.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M13.5 12.5c0-1.657-1.343-3-3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Clientes<svg class="sb-arrow" id="arrow-clientes" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="sb-sub" id="sub-clientes"><a href="clientes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Todos os Clientes</a><a href="cliente-detalhe.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Detalhe do Cliente</a><a href="gerador-leads.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Gerador de Leads</a><a href="universidade.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Universidade</a><a href="fornecedores.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Fornecedores</a></div>
+    <a href="crm.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>CRM / Pipeline</a>
+    <a href="tarefas.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Tarefas</a>
+    <a href="calendario.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 1.5v2M11 1.5v2M2 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Calendário</a>
+    <a href="relatorios.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 12l3.5-4 3 2.5L12 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>Relatórios</a>
+    <div class="sb-group-hd open" onclick="toggleGroup('movs')"><svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Movimentações<svg class="sb-arrow" id="arrow-movs" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="sb-sub open" id="sub-movs"><a href="financeiro.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Financeiro</a><a href="lancamentos.html" class="sb-sub-item active"><span class="sb-sub-dot"></span>Lançamentos</a><a href="movimentacoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Movimentações</a><a href="recorrencias.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Recorrências</a><a href="dre.html" class="sb-sub-item"><span class="sb-sub-dot"></span>DRE</a><a href="metas.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Metas</a></div>
+    <a href="ia.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 9.5S6.5 11 8 11s2.5-1.5 2.5-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="7" r=".8" fill="currentColor"/><circle cx="10" cy="7" r=".8" fill="currentColor"/></svg>Assistente IA</a>
+    <a href="automacoes.html" class="sb-item"><svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 8h3l2-5 3 10 2-5h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>Automações</a>
+    <div class="sb-group-hd" onclick="toggleGroup('config')"><svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Configurações<svg class="sb-arrow" id="arrow-config" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="sb-sub" id="sub-config"><a href="configuracoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Configurações</a><a href="integracoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Integrações</a><a href="usuarios.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Usuários</a><a href="times.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Times</a></div>
+  </div>
+  <div class="sb-footer"><div class="sb-avatar-info"><div class="sb-avatar">V</div><div><div class="sb-avatar-name">Vinicius</div><div class="sb-avatar-role">Founder · VS Marketing</div></div></div><a href="#" class="sb-signout" title="Sair"><svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+</nav>
+<main class="main">
+  <header class="topbar"><div class="topbar-left"><div class="topbar-title">Lançamentos</div></div></header>
+  <div class="content">
+    <div class="placeholder-wrap">
+      <div class="placeholder-icon">📝</div>
+      <div class="placeholder-title">Lançamentos Financeiros</div>
+      <div class="placeholder-sub">Registre e gerencie todas as entradas e saídas financeiras da agência. Esta página está em construção.</div>
+      <a href="financeiro.html" class="btn btn-primary">Ver Financeiro</a>
+    </div>
+  </div>
+</main>
+<script src="shared.js"></script>
+</body>
+</html>

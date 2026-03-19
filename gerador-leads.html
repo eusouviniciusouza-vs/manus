@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Platform — Gerador de Leads</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── PAGE STYLES ── */
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:16px}
+.page-hdr-left h1{font-size:18px;font-weight:700;color:var(--text);margin-bottom:3px}
+.page-hdr-left p{font-size:12.5px;color:var(--text-muted)}
+.period-tabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px}
+.period-tab{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;border:none;background:transparent;font-family:var(--f)}
+.period-tab.active{background:var(--primary);color:#fff}
+
+/* ── KPI CARDS ── */
+.kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:20px}
+.kpi-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kc,var(--border))}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);font-weight:500;margin-bottom:6px}
+.kpi-value{font-size:26px;font-weight:700;color:var(--text);line-height:1;margin-bottom:3px}
+.kpi-delta{font-size:11px;display:flex;align-items:center;gap:3px}
+.kpi-delta.up{color:var(--green)}
+.kpi-delta.dn{color:var(--red)}
+.kpi-delta.neutral{color:var(--text-muted)}
+.kpi-icon{position:absolute;right:14px;top:14px;opacity:.1;font-size:28px}
+
+/* ── CHARTS ROW ── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.charts-row-3{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-bottom:14px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.chart-hdr{padding:14px 18px 12px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between}
+.chart-title{font-size:13px;font-weight:600;color:var(--text)}
+.chart-sub{font-size:11px;color:var(--text-muted);margin-top:2px}
+.chart-body{padding:18px}
+.chart-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted)}
+.legend-dot{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+
+/* ── FUNIL VISUAL ── */
+.funnel-wrap{padding:14px 24px 18px;display:flex;flex-direction:column;gap:5px}
+.funnel-step{display:flex;align-items:center;gap:12px}
+.funnel-bar-wrap{flex:1;position:relative;height:32px}
+.funnel-bar{height:32px;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;transition:width .6s ease;min-width:60px;position:relative}
+.funnel-bar-label{font-size:11.5px;font-weight:600;color:#fff;white-space:nowrap}
+.funnel-bar-pct{font-size:10px;color:rgba(255,255,255,.8);white-space:nowrap}
+.funnel-step-name{font-size:11.5px;color:var(--text-muted);width:90px;text-align:right;flex-shrink:0}
+.funnel-step-n{font-size:13px;font-weight:700;color:var(--text);width:36px;text-align:left;flex-shrink:0}
+.funnel-conv{font-size:10px;color:var(--text-muted);width:48px;text-align:right;flex-shrink:0}
+
+/* ── BARRAS HORIZONTAIS (canais) ── */
+.hbar-list{display:flex;flex-direction:column;gap:10px;padding:14px 18px}
+.hbar-row{display:flex;flex-direction:column;gap:4px}
+.hbar-meta{display:flex;justify-content:space-between;align-items:center}
+.hbar-name{font-size:12px;color:var(--text);font-weight:500}
+.hbar-nums{display:flex;gap:10px;align-items:center}
+.hbar-count{font-size:12px;font-weight:700;color:var(--text)}
+.hbar-conv{font-size:10.5px;color:var(--text-muted)}
+.hbar-track{height:7px;background:var(--bg);border-radius:4px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:4px;transition:width .6s ease}
+
+/* ── BARRAS VERTICAIS (mensal) ── */
+.vbar-wrap{padding:8px 18px 18px;display:flex;align-items:flex-end;gap:8px;height:180px}
+.vbar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
+.vbar-stack{display:flex;flex-direction:column-reverse;align-items:center;width:100%;flex:1;position:relative;gap:2px}
+.vbar-seg{width:100%;border-radius:3px 3px 0 0;transition:height .6s ease;min-height:2px}
+.vbar-seg:first-child{border-radius:0 0 3px 3px}
+.vbar-seg:last-child{border-radius:3px 3px 0 0}
+.vbar-total{font-size:9.5px;font-weight:600;color:var(--text-muted);margin-bottom:2px;position:absolute;top:-16px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.vbar-label{font-size:10px;color:var(--text-muted);text-align:center}
+
+/* ── CONV BY STAGE ── */
+.conv-list{padding:14px 18px;display:flex;flex-direction:column;gap:9px}
+.conv-row{display:flex;align-items:center;gap:10px}
+.conv-arrow{font-size:10px;color:var(--text-muted);width:14px;text-align:center}
+.conv-stages{font-size:11.5px;color:var(--text-2);flex:1}
+.conv-track{width:100px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;flex-shrink:0}
+.conv-fill{height:100%;border-radius:3px}
+.conv-pct{font-size:12px;font-weight:700;color:var(--text);width:38px;text-align:right;flex-shrink:0}
+
+/* ── SDR TABLE ── */
+.sdr-table{width:100%;border-collapse:collapse}
+.sdr-table th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);padding:9px 14px;text-align:left;border-bottom:1px solid var(--border-light);font-weight:500}
+.sdr-table td{padding:10px 14px;border-bottom:1px solid var(--border-light);font-size:12.5px;vertical-align:middle}
+.sdr-table tr:last-child td{border-bottom:none}
+.sdr-table tr:hover td{background:var(--bg)}
+.sdr-avatar{width:26px;height:26px;border-radius:50%;background:var(--primary-light);border:1.5px solid var(--primary-mid);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--primary);margin-right:7px;vertical-align:middle}
+.sdr-name{font-weight:500;color:var(--text)}
+.mini-bar-wrap{height:5px;width:80px;background:var(--bg);border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
+.mini-bar{height:100%;border-radius:3px;background:var(--primary)}
+
+/* ── LEADS TABLE ── */
+.leads-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden;margin-bottom:24px}
+.leads-hdr{padding:14px 18px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.leads-filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter-chip{padding:4px 10px;border-radius:6px;font-size:11.5px;font-weight:500;border:1px solid var(--border);background:var(--card);color:var(--text-muted);cursor:pointer;transition:all .15s;font-family:var(--f)}
+.filter-chip.active{background:var(--primary-light);color:var(--primary);border-color:var(--primary-mid)}
+.leads-table{width:100%;border-collapse:collapse}
+.leads-table th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);padding:10px 16px;text-align:left;border-bottom:1px solid var(--border-light);font-weight:500;background:var(--bg)}
+.leads-table td{padding:11px 16px;border-bottom:1px solid var(--border-light);font-size:12.5px;vertical-align:middle}
+.leads-table tr:last-child td{border-bottom:none}
+.leads-table tr:hover td{background:var(--bg);cursor:pointer}
+.lead-name-cell{display:flex;align-items:center;gap:9px}
+.lead-initials{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;flex-shrink:0}
+.lead-nm{font-weight:600;color:var(--text);font-size:12.5px}
+.lead-seg{font-size:11px;color:var(--text-muted)}
+.stage-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:12px;font-weight:500}
+.sp-prospect{background:var(--bg);color:var(--text-muted);border:1px solid var(--border)}
+.sp-kit{background:var(--amber-bg);color:var(--amber)}
+.sp-qual{background:var(--gold-bg);color:var(--gold)}
+.sp-reuniao{background:var(--blue-bg);color:var(--blue)}
+.sp-proposta{background:var(--purple-bg);color:var(--purple)}
+.sp-fechado{background:var(--green-bg);color:var(--green)}
+.sp-descartado{background:var(--red-bg);color:var(--red)}
+.src-tag{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600}
+.src-insta{background:#fce4ec;color:#e91e63}
+.src-wpp{background:#e8f5e9;color:#2e7d32}
+.src-traf{background:var(--red-bg);color:var(--red)}
+.src-indic{background:var(--gold-bg);color:var(--gold)}
+.src-org{background:var(--blue-bg);color:var(--blue)}
+.src-cold{background:var(--bg);color:var(--text-muted);border:1px solid var(--border)}
+.score-badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.score-hot{background:var(--red-bg);color:var(--red)}
+.score-warm{background:var(--gold-bg);color:var(--gold)}
+.score-cold{background:var(--bg);color:var(--text-muted);border:1px solid var(--border)}
+.lead-actions{display:flex;gap:4px}
+.act-btn{width:26px;height:26px;border-radius:6px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);transition:all .15s}
+.act-btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-light)}
+.leads-footer{padding:12px 16px;border-top:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between}
+.leads-count{font-size:12px;color:var(--text-muted)}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--card);border-radius:12px;box-shadow:0 8px 40px rgba(0,0,0,.15);width:520px;max-height:90vh;overflow-y:auto}
+.modal-hdr{padding:18px 20px 14px;border-bottom:1px solid var(--border-light);display:flex;align-items:flex-start;justify-content:space-between}
+.modal-title{font-size:15px;font-weight:700;color:var(--text)}
+.modal-close{width:28px;height:28px;border-radius:7px;border:1px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-muted);font-size:16px;transition:all .15s}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+.modal-body{padding:18px 20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:11px;color:var(--text-2);font-weight:500;text-transform:uppercase;letter-spacing:.04em}
+.form-input,.form-select,.form-textarea{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-family:var(--f);font-size:13px;outline:none;transition:border-color .15s;width:100%;appearance:none}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--primary);background:var(--card)}
+.form-textarea{resize:vertical;min-height:72px}
+.form-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-light)}
+
+/* ── SCORE VISUAL ── */
+.score-row{display:flex;gap:4px;margin-top:2px}
+.score-dot{width:8px;height:8px;border-radius:2px;background:var(--border)}
+.score-dot.filled{background:var(--primary)}
+
+/* ── EMPTY STATE ── */
+.empty-leads{text-align:center;padding:48px 20px;color:var(--text-muted)}
+.empty-leads p{margin-top:8px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">VS</div>
+      <div class="sb-logo-text">
+        <div class="sb-logo-name">VS Marketing</div>
+        <div class="sb-logo-sub">Plataforma</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <a href="index.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.4"/></svg>
+      Início
+    </a>
+
+    <div class="sb-section">Clientes</div>
+    <div class="sb-group-hd open" onclick="toggleGroup(this)">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M1.5 13.5c0-2.485 2.015-4.5 4.5-4.5s4.5 2.015 4.5 4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="11.5" cy="5" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 13.5c0-2.071-1.343-3.787-3.25-4.35" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Gestão de Clientes
+      <svg class="sb-arrow" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub open">
+      <a href="clientes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Todos os Clientes</a>
+      <a href="cliente-detalhe.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Detalhe do Cliente</a>
+      <a href="universidade.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Universidade</a>
+      <a href="fornecedores.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Fornecedores</a>
+    </div>
+
+    <div class="sb-section">Comercial</div>
+    <a href="crm.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6.5" y="6" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11.5" y="1.5" width="3" height="11.5" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+      CRM / Pipeline
+    </a>
+    <a href="gerador-leads.html" class="sb-item active">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 4H14l-3.2 2.3 1.2 4L8 9.5l-4 2.3 1.2-4L2 5.5h4.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      Gerador de Leads
+    </a>
+    <a href="tarefas.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tarefas
+    </a>
+    <a href="calendario.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="11" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 1.5v3M11 1.5v3M1.5 7h13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Calendário
+    </a>
+
+    <div class="sb-section">Inteligência</div>
+    <a href="relatorios.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 12L5.5 8l3 3L14 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 2v12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Relatórios
+    </a>
+    <a href="metas.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r=".8" fill="currentColor"/></svg>
+      Metas
+    </a>
+    <a href="ia.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 9.5C6 10.5 7 11 8 11s2-.5 2.5-1.5M6 6.5h.01M10 6.5h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Vivian IA
+    </a>
+
+    <div class="sb-section">Financeiro</div>
+    <a href="financeiro.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M8 1.5v13M4.5 5C4.5 3.619 6.119 2.5 8 2.5s3.5 1 3.5 2.5S9.881 7.5 8 7.5 4.5 8.619 4.5 10.5s1.619 3 3.5 3 3.5-1.119 3.5-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Visão Geral
+    </a>
+    <div class="sb-group-hd" onclick="toggleGroup(this)">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="13" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 7h6M5 10h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Movimentações
+      <svg class="sb-arrow" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub">
+      <a href="lancamentos.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Lançamentos</a>
+      <a href="movimentacoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Movimentações</a>
+      <a href="recorrencias.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Recorrências</a>
+      <a href="dre.html" class="sb-sub-item"><span class="sb-sub-dot"></span>DRE</a>
+    </div>
+
+    <div class="sb-section">Operações</div>
+    <a href="automacoes.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 8h3l2-5 3 10 2-5h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Automações
+    </a>
+    <a href="integracoes.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M6.5 8h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Integrações
+    </a>
+
+    <div class="sb-section">Configurações</div>
+    <div class="sb-group-hd" onclick="toggleGroup(this)">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.414 1.414M11.536 11.536l1.414 1.414M3.05 12.95l1.414-1.414M11.536 4.464l1.414-1.414" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Configurações
+      <svg class="sb-arrow" viewBox="0 0 12 12" fill="none"><path d="M2 4l4 4 4-4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub">
+      <a href="configuracoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Geral</a>
+      <a href="usuarios.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Usuários</a>
+      <a href="times.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Times</a>
+      <a href="setup.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Setup inicial</a>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-avatar-row">
+      <div class="sb-avatar">V</div>
+      <div class="sb-avatar-info">
+        <div class="sb-avatar-name">Vinicius</div>
+        <div class="sb-avatar-role">Founder · VS Marketing</div>
+      </div>
+      <a href="login.html" class="sb-signout" title="Sair">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="breadcrumb">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 4H14l-3.2 2.3 1.2 4L8 9.5l-4 2.3 1.2-4L2 5.5h4.2z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        <span>Gerador de Leads</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-bar" style="width:200px">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="text" placeholder="Buscar lead..." id="searchInput" oninput="filterLeads()">
+      </div>
+      <button class="btn btn-outline" onclick="openModal('modal-importar')">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2 9v2a1 1 0 001 1h8a1 1 0 001-1V9M7 2v7M4.5 6l2.5 3 2.5-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Importar
+      </button>
+      <button class="btn btn-primary" onclick="openModal('modal-novo-lead')">
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        Novo Lead
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER + PERIOD -->
+    <div class="page-hdr">
+      <div class="page-hdr-left">
+        <h1>Gerador de Leads</h1>
+        <p>Métricas de aquisição, qualidade e conversão de leads — foco em prestadores de serviço</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="period-tabs">
+          <button class="period-tab" onclick="setPeriod(this,'7d')">7 dias</button>
+          <button class="period-tab active" onclick="setPeriod(this,'30d')">30 dias</button>
+          <button class="period-tab" onclick="setPeriod(this,'90d')">90 dias</button>
+          <button class="period-tab" onclick="setPeriod(this,'ano')">Este ano</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card" style="--kc:var(--primary)">
+        <div class="kpi-label">Leads Gerados</div>
+        <div class="kpi-value" id="kpi-leads">84</div>
+        <div class="kpi-delta up">▲ 18% vs. mês ant.</div>
+        <div class="kpi-icon">🎯</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--amber)">
+        <div class="kpi-label">CPL — Custo por Lead</div>
+        <div class="kpi-value" id="kpi-cpl">R$&nbsp;28</div>
+        <div class="kpi-delta up">▼ 12% melhorou</div>
+        <div class="kpi-icon">💰</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--green)">
+        <div class="kpi-label">Taxa de Conversão</div>
+        <div class="kpi-value" id="kpi-conv">14%</div>
+        <div class="kpi-delta neutral">lead → cliente fechado</div>
+        <div class="kpi-icon">🔄</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--blue)">
+        <div class="kpi-label">CAC</div>
+        <div class="kpi-value" id="kpi-cac">R$&nbsp;197</div>
+        <div class="kpi-delta neutral">Custo de aquisição</div>
+        <div class="kpi-icon">📊</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--purple)">
+        <div class="kpi-label">Ticket Médio</div>
+        <div class="kpi-value" id="kpi-ticket">R$&nbsp;2.4k</div>
+        <div class="kpi-delta up">▲ 8% vs. mês ant.</div>
+        <div class="kpi-icon">💎</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--gold)">
+        <div class="kpi-label">MRR via Leads</div>
+        <div class="kpi-value" id="kpi-mrr">R$&nbsp;16k</div>
+        <div class="kpi-delta up">▲ R$3.2k este mês</div>
+        <div class="kpi-icon">📈</div>
+      </div>
+    </div>
+
+    <!-- KPI ROW 2 -->
+    <div class="kpi-row" style="grid-template-columns:repeat(4,1fr);margin-bottom:20px">
+      <div class="kpi-card" style="--kc:var(--text-muted)">
+        <div class="kpi-label">Leads Qualificados (MQL)</div>
+        <div class="kpi-value">31</div>
+        <div class="kpi-delta neutral">37% do total gerado</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--green)">
+        <div class="kpi-label">Reuniões Agendadas</div>
+        <div class="kpi-value">18</div>
+        <div class="kpi-delta up">▲ 4 vs. semana ant.</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--blue)">
+        <div class="kpi-label">Propostas Enviadas</div>
+        <div class="kpi-value">12</div>
+        <div class="kpi-delta neutral">Win rate: 58%</div>
+      </div>
+      <div class="kpi-card" style="--kc:var(--red)">
+        <div class="kpi-label">Follow-ups Pendentes</div>
+        <div class="kpi-value">9</div>
+        <div class="kpi-delta dn">▲ 3 atrasados</div>
+      </div>
+    </div>
+
+    <!-- FUNIL + CANAIS -->
+    <div class="charts-row" style="margin-bottom:14px">
+
+      <!-- FUNIL DE CONVERSÃO -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Funil de Conversão</div>
+            <div class="chart-sub">Drop-off por etapa do pipeline</div>
+          </div>
+          <span style="font-size:11px;color:var(--text-muted)">30 dias</span>
+        </div>
+        <div class="funnel-wrap" id="funnelWrap">
+          <!-- gerado por JS -->
+        </div>
+      </div>
+
+      <!-- LEADS POR CANAL -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Leads por Canal de Origem</div>
+            <div class="chart-sub">Volume e taxa de conversão por fonte</div>
+          </div>
+        </div>
+        <div class="hbar-list" id="channelList">
+          <!-- gerado por JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- EVOLUÇÃO MENSAL + TAXA CONVERSÃO POR ETAPA -->
+    <div class="charts-row" style="margin-bottom:14px">
+
+      <!-- EVOLUÇÃO MENSAL EMPILHADA -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Evolução Mensal de Leads</div>
+            <div class="chart-sub">Leads gerados vs. convertidos por mês</div>
+          </div>
+        </div>
+        <div style="padding:14px 18px 0;display:flex;gap:12px">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--primary)"></div> Gerados</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div> Convertidos</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red-bg);border:1px solid var(--red)"></div> Descartados</div>
+        </div>
+        <div class="vbar-wrap" id="monthlyChart">
+          <!-- gerado por JS -->
+        </div>
+      </div>
+
+      <!-- TAXA DE CONVERSÃO POR ETAPA -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Conversão entre Etapas</div>
+            <div class="chart-sub">% que avança para a próxima etapa</div>
+          </div>
+        </div>
+        <div class="conv-list" id="convStages">
+          <!-- gerado por JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SDR PERFORMANCE + TEMPO NO FUNIL -->
+    <div class="charts-row" style="margin-bottom:20px">
+
+      <!-- PERFORMANCE SDR -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Performance por Responsável</div>
+            <div class="chart-sub">Leads gerenciados, reuniões e fechamentos</div>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="sdr-table">
+            <thead>
+              <tr>
+                <th>Responsável</th>
+                <th>Leads</th>
+                <th>Reuniões</th>
+                <th>Fechados</th>
+                <th>Win Rate</th>
+                <th>MRR Gerado</th>
+              </tr>
+            </thead>
+            <tbody id="sdrBody">
+              <!-- gerado por JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TEMPO MÉDIO NO FUNIL -->
+      <div class="chart-card">
+        <div class="chart-hdr">
+          <div>
+            <div class="chart-title">Tempo Médio por Etapa</div>
+            <div class="chart-sub">Dias até avançar no pipeline</div>
+          </div>
+        </div>
+        <div class="hbar-list" id="timeList">
+          <!-- gerado por JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LEADS TABLE -->
+    <div class="leads-section">
+      <div class="leads-hdr">
+        <div style="font-size:14px;font-weight:600;color:var(--text)">Leads Recentes</div>
+        <div class="leads-filters">
+          <button class="filter-chip active" onclick="filterByStage(this,'todos')">Todos</button>
+          <button class="filter-chip" onclick="filterByStage(this,'prospect')">Prospect</button>
+          <button class="filter-chip" onclick="filterByStage(this,'qualificando')">Qualificando</button>
+          <button class="filter-chip" onclick="filterByStage(this,'reuniao')">Reunião</button>
+          <button class="filter-chip" onclick="filterByStage(this,'proposta')">Proposta</button>
+          <button class="filter-chip" onclick="filterByStage(this,'fechado')">Fechado</button>
+        </div>
+        <button class="btn btn-outline" style="font-size:11.5px;padding:6px 12px" onclick="exportLeads()">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M2 9v2a1 1 0 001 1h8a1 1 0 001-1V9M7 2v7M4.5 6l2.5 3 2.5-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Exportar CSV
+        </button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="leads-table">
+          <thead>
+            <tr>
+              <th>Lead / Empresa</th>
+              <th>Canal</th>
+              <th>Etapa</th>
+              <th>Score</th>
+              <th>Responsável</th>
+              <th>Valor Est.</th>
+              <th>Último contato</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="leadsBody">
+            <!-- gerado por JS -->
+          </tbody>
+        </table>
+      </div>
+      <div class="leads-footer">
+        <div class="leads-count" id="leadsCount">— leads</div>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-outline" style="font-size:11.5px;padding:5px 10px">← Anterior</button>
+          <button class="btn btn-outline" style="font-size:11.5px;padding:5px 10px">Próximo →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL: NOVO LEAD -->
+<div class="modal-overlay" id="modal-novo-lead">
+  <div class="modal">
+    <div class="modal-hdr">
+      <div>
+        <div class="modal-title">Novo Lead</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:3px">Cadastre um lead no pipeline</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('modal-novo-lead')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Nome completo *</label>
+          <input class="form-input" type="text" placeholder="João Silva">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Empresa / Negócio</label>
+          <input class="form-input" type="text" placeholder="Studio Beleza X">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">WhatsApp *</label>
+          <input class="form-input" type="text" placeholder="(11) 99999-9999">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Instagram</label>
+          <input class="form-input" type="text" placeholder="@perfil">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Canal de origem *</label>
+          <select class="form-select">
+            <option value="">Selecione...</option>
+            <option>Instagram DM</option>
+            <option>WhatsApp</option>
+            <option>Tráfego Pago</option>
+            <option>Indicação</option>
+            <option>Orgânico / SEO</option>
+            <option>Cold Outreach</option>
+            <option>Evento</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Segmento</label>
+          <select class="form-select">
+            <option value="">Selecione...</option>
+            <option>Beleza / Estética</option>
+            <option>Saúde / Clínica</option>
+            <option>Educação / Infoproduto</option>
+            <option>Varejo / E-commerce</option>
+            <option>Imobiliária</option>
+            <option>Alimentação</option>
+            <option>Consultoria / Serviços B2B</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Etapa inicial</label>
+          <select class="form-select">
+            <option>Prospect</option>
+            <option>Kit Enviado</option>
+            <option>Qualificando</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Responsável</label>
+          <select class="form-select">
+            <option>Vinicius</option>
+            <option>Ana Lima</option>
+            <option>Carlos M.</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Investimento mensal estimado</label>
+          <input class="form-input" type="text" placeholder="R$ 1.500">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Faturamento mensal (lead)</label>
+          <select class="form-select">
+            <option>Até R$10k</option>
+            <option>R$10k – R$30k</option>
+            <option>R$30k – R$80k</option>
+            <option>R$80k – R$200k</option>
+            <option>Acima R$200k</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row full">
+        <div class="form-group">
+          <label class="form-label">Observações / Contexto</label>
+          <textarea class="form-textarea" placeholder="Dor principal, o que ele busca, como chegou até você..."></textarea>
+        </div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-outline" onclick="closeModal('modal-novo-lead')">Cancelar</button>
+        <button class="btn btn-primary" onclick="addLead()">Cadastrar Lead</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: IMPORTAR -->
+<div class="modal-overlay" id="modal-importar">
+  <div class="modal" style="width:440px">
+    <div class="modal-hdr">
+      <div class="modal-title">Importar Leads</div>
+      <button class="modal-close" onclick="closeModal('modal-importar')">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="background:var(--bg);border:2px dashed var(--border);border-radius:10px;padding:32px;text-align:center;margin-bottom:16px;cursor:pointer" onclick="this.style.borderColor='var(--primary)'">
+        <div style="font-size:28px;margin-bottom:8px">📂</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text)">Arraste o arquivo CSV aqui</div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:4px">ou clique para selecionar</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:16px">
+        <strong>Colunas esperadas:</strong> nome, whatsapp, empresa, canal, segmento<br>
+        <a href="#" style="color:var(--primary);font-size:12px">Baixar modelo CSV</a>
+      </div>
+      <div class="form-footer" style="padding-top:0;border-top:none;margin-top:0">
+        <button class="btn btn-outline" onclick="closeModal('modal-importar')">Cancelar</button>
+        <button class="btn btn-primary">Importar Leads</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="shared.js"></script>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+var FUNIL = [
+  {label:'Prospect',        n:84, color:'#7A9085', pct:100},
+  {label:'Kit Enviado',     n:61, color:'#C47A1A', pct:73},
+  {label:'Qualificando',    n:38, color:'#C4A040', pct:45},
+  {label:'Reunião',         n:22, color:'#2563EB', pct:26},
+  {label:'Proposta',        n:14, color:'#7B6DC9', pct:17},
+  {label:'Fechado',         n:12, color:'#1B8A5C', pct:14},
+];
+
+var CANAIS = [
+  {name:'Instagram DM',  n:28, conv:18, color:'#e91e63'},
+  {name:'Tráfego Pago',  n:22, conv:14, color:'var(--red)'},
+  {name:'WhatsApp',      n:16, conv:11, color:'#2e7d32'},
+  {name:'Indicação',     n:11, conv:9,  color:'var(--gold)'},
+  {name:'Orgânico',      n:5,  conv:2,  color:'var(--blue)'},
+  {name:'Cold Outreach', n:2,  conv:1,  color:'var(--text-muted)'},
+];
+
+var MENSAL = [
+  {m:'Set', g:41, c:4, d:8},
+  {m:'Out', g:53, c:5, d:10},
+  {m:'Nov', g:48, c:6, d:9},
+  {m:'Dez', g:35, c:3, d:7},
+  {m:'Jan', g:62, c:7, d:11},
+  {m:'Fev', g:71, c:9, d:13},
+  {m:'Mar', g:84, c:12, d:14},
+];
+
+var CONV_STAGES = [
+  {from:'Prospect',    to:'Kit Enviado',  pct:73, color:'var(--amber)'},
+  {from:'Kit Enviado', to:'Qualificando', pct:62, color:'var(--gold)'},
+  {from:'Qualificando',to:'Reunião',      pct:58, color:'var(--blue)'},
+  {from:'Reunião',     to:'Proposta',     pct:64, color:'var(--purple)'},
+  {from:'Proposta',    to:'Fechado',      pct:86, color:'var(--green)'},
+];
+
+var SDR = [
+  {name:'Vinicius', leads:42, reunioes:10, fechados:7, mrr:'R$ 8.4k'},
+  {name:'Ana Lima', leads:28, reunioes:7,  fechados:4, mrr:'R$ 5.6k'},
+  {name:'Carlos M.',leads:14, reunioes:4,  fechados:1, mrr:'R$ 2.0k'},
+];
+
+var TEMPO_ETAPA = [
+  {label:'Prospect → Kit',        dias:1.2, max:5},
+  {label:'Kit → Qualificando',    dias:2.8, max:5},
+  {label:'Qualificando → Reunião',dias:3.4, max:7},
+  {label:'Reunião → Proposta',    dias:1.9, max:5},
+  {label:'Proposta → Fechado',    dias:4.1, max:7},
+];
+
+var LEADS_DATA = [
+  {id:1, name:'Juliana Ferreira',   empresa:'Studio JF Beauty',   canal:'insta',  etapa:'proposta',     score:'hot',  resp:'Vinicius',  valor:'R$ 2.800',  data:'Hoje',    initials:'JF', color:'#fce4ec'},
+  {id:2, name:'Roberto Alves',      empresa:'Clínica AlveSaúde',  canal:'traf',   etapa:'reuniao',      score:'hot',  resp:'Ana Lima',   valor:'R$ 3.500',  data:'Hoje',    initials:'RA', color:'#e3f2fd'},
+  {id:3, name:'Patricia Souza',     empresa:'PS Consultoria',     canal:'indic',  etapa:'qualificando', score:'warm', resp:'Vinicius',  valor:'R$ 1.800',  data:'Ontem',   initials:'PS', color:'#f3e5f5'},
+  {id:4, name:'Marcos Lima',        empresa:'ML Imóveis',         canal:'org',    etapa:'qualificando', score:'warm', resp:'Carlos M.', valor:'R$ 2.200',  data:'Ontem',   initials:'ML', color:'#e8f5e9'},
+  {id:5, name:'Fernanda Costa',     empresa:'FC Nutrição',        canal:'wpp',    etapa:'kit',          score:'warm', resp:'Ana Lima',   valor:'R$ 1.500',  data:'19 Mar',  initials:'FC', color:'#fff3e0'},
+  {id:6, name:'Diego Martins',      empresa:'DM Treinamentos',    canal:'insta',  etapa:'prospect',     score:'cold', resp:'Vinicius',  valor:'—',         data:'18 Mar',  initials:'DM', color:'#e8eaf6'},
+  {id:7, name:'Camila Torres',      empresa:'CT Estética',        canal:'traf',   etapa:'fechado',      score:'hot',  resp:'Vinicius',  valor:'R$ 2.400',  data:'17 Mar',  initials:'CT', color:'#fce4ec'},
+  {id:8, name:'André Rodrigues',    empresa:'AR Advocacia',       canal:'cold',   etapa:'prospect',     score:'cold', resp:'Carlos M.', valor:'—',         data:'16 Mar',  initials:'AR', color:'#e0f7fa'},
+  {id:9, name:'Leticia Barbosa',    empresa:'LB Moda',            canal:'indic',  etapa:'reuniao',      score:'hot',  resp:'Ana Lima',   valor:'R$ 2.000',  data:'15 Mar',  initials:'LB', color:'#fff8e1'},
+  {id:10,name:'Gabriel Nunes',      empresa:'GN Educação',        canal:'org',    etapa:'qualificando', score:'warm', resp:'Vinicius',  valor:'R$ 1.200',  data:'14 Mar',  initials:'GN', color:'#e8f5e9'},
+];
+
+var activeStageFilter = 'todos';
+var activeSearch = '';
+
+// ── RENDERS ───────────────────────────────────────────────────────────────────
+
+function renderFunnel() {
+  var maxN = FUNIL[0].n;
+  var html = '';
+  FUNIL.forEach(function(step, i) {
+    var w = Math.round((step.n / maxN) * 100);
+    var conv = i > 0 ? Math.round((step.n / FUNIL[i-1].n) * 100) + '%' : '—';
+    html += '<div class="funnel-step">'
+      + '<div class="funnel-step-name">' + step.label + '</div>'
+      + '<div class="funnel-bar-wrap">'
+      + '<div class="funnel-bar" style="width:' + w + '%;background:' + step.color + '">'
+      + '<span class="funnel-bar-label">' + step.n + ' leads</span>'
+      + '<span class="funnel-bar-pct">' + step.pct + '%</span>'
+      + '</div></div>'
+      + '<div class="funnel-conv" style="font-size:10px;color:var(--text-muted)">' + (i > 0 ? conv : '') + '</div>'
+      + '</div>';
+  });
+  document.getElementById('funnelWrap').innerHTML = html;
+}
+
+function renderChannels() {
+  var maxN = Math.max.apply(null, CANAIS.map(function(c){return c.n}));
+  var html = '';
+  CANAIS.forEach(function(c) {
+    var pct = Math.round((c.n / maxN) * 100);
+    var convPct = Math.round((c.conv / c.n) * 100);
+    html += '<div class="hbar-row">'
+      + '<div class="hbar-meta">'
+      + '<span class="hbar-name">' + c.name + '</span>'
+      + '<div class="hbar-nums"><span class="hbar-count">' + c.n + '</span><span class="hbar-conv">conv: ' + convPct + '%</span></div>'
+      + '</div>'
+      + '<div class="hbar-track"><div class="hbar-fill" style="width:' + pct + '%;background:' + c.color + '"></div></div>'
+      + '</div>';
+  });
+  document.getElementById('channelList').innerHTML = html;
+}
+
+function renderMonthly() {
+  var maxG = Math.max.apply(null, MENSAL.map(function(m){return m.g}));
+  var html = '';
+  MENSAL.forEach(function(m) {
+    var hG = Math.round((m.g / maxG) * 120);
+    var hC = Math.round((m.c / maxG) * 120);
+    var hD = Math.round((m.d / maxG) * 120);
+    html += '<div class="vbar-col">'
+      + '<div class="vbar-stack" style="height:120px">'
+      + '<div class="vbar-total">' + m.g + '</div>'
+      + '<div class="vbar-seg" style="height:' + hD + 'px;background:var(--red-bg);border:1px solid var(--red)"></div>'
+      + '<div class="vbar-seg" style="height:' + hC + 'px;background:var(--green)"></div>'
+      + '<div class="vbar-seg" style="height:' + (hG - hC - hD) + 'px;background:var(--primary)"></div>'
+      + '</div>'
+      + '<div class="vbar-label">' + m.m + '</div>'
+      + '</div>';
+  });
+  document.getElementById('monthlyChart').innerHTML = html;
+}
+
+function renderConvStages() {
+  var html = '';
+  CONV_STAGES.forEach(function(s) {
+    html += '<div class="conv-row">'
+      + '<div class="conv-stages">' + s.from + ' → ' + s.to + '</div>'
+      + '<div class="conv-track"><div class="conv-fill" style="width:' + s.pct + '%;background:' + s.color + '"></div></div>'
+      + '<div class="conv-pct">' + s.pct + '%</div>'
+      + '</div>';
+  });
+  document.getElementById('convStages').innerHTML = html;
+}
+
+function renderSDR() {
+  var maxLeads = Math.max.apply(null, SDR.map(function(s){return s.leads}));
+  var html = '';
+  SDR.forEach(function(s) {
+    var pct = Math.round((s.leads / maxLeads) * 100);
+    var wr = Math.round((s.fechados / s.reunioes) * 100);
+    html += '<tr>'
+      + '<td><span class="sdr-avatar">' + s.name[0] + '</span><span class="sdr-name">' + s.name + '</span></td>'
+      + '<td>' + s.leads + '<div class="mini-bar-wrap"><div class="mini-bar" style="width:' + pct + '%"></div></div></td>'
+      + '<td>' + s.reunioes + '</td>'
+      + '<td><span style="color:var(--green);font-weight:600">' + s.fechados + '</span></td>'
+      + '<td>' + wr + '%</td>'
+      + '<td style="color:var(--primary);font-weight:600">' + s.mrr + '</td>'
+      + '</tr>';
+  });
+  document.getElementById('sdrBody').innerHTML = html;
+}
+
+function renderTimeList() {
+  var maxD = Math.max.apply(null, TEMPO_ETAPA.map(function(t){return t.max}));
+  var html = '';
+  TEMPO_ETAPA.forEach(function(t) {
+    var pct = Math.round((t.dias / maxD) * 100);
+    var color = t.dias > t.max * 0.8 ? 'var(--red)' : t.dias > t.max * 0.5 ? 'var(--amber)' : 'var(--green)';
+    html += '<div class="hbar-row">'
+      + '<div class="hbar-meta"><span class="hbar-name">' + t.label + '</span>'
+      + '<span class="hbar-count" style="color:' + color + '">' + t.dias + 'd</span></div>'
+      + '<div class="hbar-track"><div class="hbar-fill" style="width:' + pct + '%;background:' + color + '"></div></div>'
+      + '</div>';
+  });
+  document.getElementById('timeList').innerHTML = html;
+}
+
+var STAGE_CLASSES = {
+  'prospect':'sp-prospect','kit':'sp-kit','qualificando':'sp-qual',
+  'reuniao':'sp-reuniao','proposta':'sp-proposta',
+  'fechado':'sp-fechado','descartado':'sp-descartado'
+};
+var STAGE_LABELS = {
+  'prospect':'Prospect','kit':'Kit Enviado','qualificando':'Qualificando',
+  'reuniao':'Reunião','proposta':'Proposta','fechado':'Fechado','descartado':'Descartado'
+};
+var CANAL_CLASS = {insta:'src-insta',wpp:'src-wpp',traf:'src-traf',indic:'src-indic',org:'src-org',cold:'src-cold'};
+var CANAL_LABEL = {insta:'Instagram',wpp:'WhatsApp',traf:'Tráfego',indic:'Indicação',org:'Orgânico',cold:'Cold'};
+
+function renderLeads() {
+  var data = LEADS_DATA.filter(function(l) {
+    var stageOk = activeStageFilter === 'todos' || l.etapa === activeStageFilter;
+    var searchOk = !activeSearch || l.name.toLowerCase().includes(activeSearch) || l.empresa.toLowerCase().includes(activeSearch);
+    return stageOk && searchOk;
+  });
+  if (data.length === 0) {
+    document.getElementById('leadsBody').innerHTML = '<tr><td colspan="8"><div class="empty-leads"><p>Nenhum lead encontrado.</p></div></td></tr>';
+    document.getElementById('leadsCount').textContent = '0 leads';
+    return;
+  }
+  var html = '';
+  data.forEach(function(l) {
+    var scoreClass = l.score === 'hot' ? 'score-hot' : l.score === 'warm' ? 'score-warm' : 'score-cold';
+    var scoreLabel = l.score === 'hot' ? '🔥 Quente' : l.score === 'warm' ? '⚡ Morno' : '❄️ Frio';
+    html += '<tr onclick="openLead(' + l.id + ')">'
+      + '<td><div class="lead-name-cell">'
+      + '<div class="lead-initials" style="background:' + l.color + ';color:#333">' + l.initials + '</div>'
+      + '<div><div class="lead-nm">' + l.name + '</div><div class="lead-seg">' + l.empresa + '</div></div>'
+      + '</div></td>'
+      + '<td><span class="src-tag ' + CANAL_CLASS[l.canal] + '">' + CANAL_LABEL[l.canal] + '</span></td>'
+      + '<td><span class="stage-pill ' + STAGE_CLASSES[l.etapa] + '">' + STAGE_LABELS[l.etapa] + '</span></td>'
+      + '<td><span class="score-badge ' + scoreClass + '">' + scoreLabel + '</span></td>'
+      + '<td style="color:var(--text-2);font-size:12px">' + l.resp + '</td>'
+      + '<td style="font-weight:600;color:var(--text)">' + l.valor + '</td>'
+      + '<td style="color:var(--text-muted);font-size:11.5px">' + l.data + '</td>'
+      + '<td><div class="lead-actions" onclick="event.stopPropagation()">'
+      + '<button class="act-btn" title="WhatsApp"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M8 1.5C4.41 1.5 1.5 4.41 1.5 8c0 1.19.32 2.3.88 3.26L1.5 14.5l3.37-.87A6.48 6.48 0 008 14.5c3.59 0 6.5-2.91 6.5-6.5S11.59 1.5 8 1.5z" stroke="currentColor" stroke-width="1.3"/></svg></button>'
+      + '<button class="act-btn" title="Mover etapa"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
+      + '</div></td>'
+      + '</tr>';
+  });
+  document.getElementById('leadsBody').innerHTML = html;
+  document.getElementById('leadsCount').textContent = data.length + ' lead' + (data.length !== 1 ? 's' : '');
+}
+
+// ── INTERACTIONS ──────────────────────────────────────────────────────────────
+
+function setPeriod(el, val) {
+  document.querySelectorAll('.period-tab').forEach(function(t){t.classList.remove('active')});
+  el.classList.add('active');
+  // Em produção: recarrega dados do período
+}
+
+function filterByStage(el, stage) {
+  document.querySelectorAll('.filter-chip').forEach(function(c){c.classList.remove('active')});
+  el.classList.add('active');
+  activeStageFilter = stage;
+  renderLeads();
+}
+
+function filterLeads() {
+  activeSearch = document.getElementById('searchInput').value.toLowerCase();
+  renderLeads();
+}
+
+function openLead(id) {
+  var lead = LEADS_DATA.find(function(l){return l.id === id});
+  if (lead) alert('Lead: ' + lead.name + '\nEmpresa: ' + lead.empresa + '\nEtapa: ' + STAGE_LABELS[lead.etapa]);
+}
+
+function addLead() {
+  closeModal('modal-novo-lead');
+  // Em produção: salva no backend
+}
+
+function exportLeads() {
+  alert('Exportação CSV iniciada! (Em produção: gera arquivo real)');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', function() {
+  renderFunnel();
+  renderChannels();
+  renderMonthly();
+  renderConvStages();
+  renderSDR();
+  renderTimeList();
+  renderLeads();
+});
+</script>
+</body>
+</html>

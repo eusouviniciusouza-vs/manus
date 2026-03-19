@@ -1,0 +1,139 @@
+{
+  "name": "02 · Follow-up 48h sem resposta",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "hours", "hoursInterval": 1 }]
+        }
+      },
+      "id": "node-cron",
+      "name": "A cada 1 hora",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [140, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-ler-leads",
+      "name": "Ler Leads do Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [360, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "and": [
+            {
+              "leftValue": "={{ $json.Etapa }}",
+              "rightValue": "Novo Lead",
+              "operator": { "type": "string", "operation": "equals" }
+            },
+            {
+              "leftValue": "={{ (new Date() - new Date($json['Data Entrada'])) / (1000 * 60 * 60) }}",
+              "rightValue": 48,
+              "operator": { "type": "number", "operation": "gte" }
+            },
+            {
+              "leftValue": "={{ $json.followup_enviado }}",
+              "rightValue": "sim",
+              "operator": { "type": "string", "operation": "notEquals" }
+            },
+            {
+              "leftValue": "={{ $json.Telefone }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEquals" }
+            }
+          ]
+        }
+      },
+      "id": "node-filtrar",
+      "name": "Leads sem resposta em 48h",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 1,
+      "position": [580, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v18.0/{{ $env.WHATSAPP_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "body": "={\n  \"messaging_product\": \"whatsapp\",\n  \"to\": \"55{{ $json.Telefone.replace(/\\D/g, '') }}\",\n  \"type\": \"text\",\n  \"text\": {\n    \"body\": \"Oi {{ $json.Nome.split(' ')[0] }}, tudo bem? 😊\\n\\nPassei aqui para ver se você recebeu as informações sobre {{ $json.Produto }}.\\n\\nVocê tem alguma dúvida que eu possa responder? Me fala aqui que eu te ajudo rapidinho! 🙌\"\n  }\n}",
+        "options": {}
+      },
+      "id": "node-whatsapp-followup",
+      "name": "WhatsApp — Follow-up",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [800, 300]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "SEU_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "followup_enviado": "sim",
+            "data_followup": "={{ new Date().toLocaleString('pt-BR', {timeZone:'America/Sao_Paulo'}) }}"
+          }
+        },
+        "where": {
+          "values": [{ "column": "Telefone", "value": "={{ $json.Telefone }}" }]
+        },
+        "options": {}
+      },
+      "id": "node-marcar-followup",
+      "name": "Marcar follow-up como enviado",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [1020, 300]
+    }
+  ],
+  "connections": {
+    "A cada 1 hora": {
+      "main": [[{ "node": "Ler Leads do Sheets", "type": "main", "index": 0 }]]
+    },
+    "Ler Leads do Sheets": {
+      "main": [[{ "node": "Leads sem resposta em 48h", "type": "main", "index": 0 }]]
+    },
+    "Leads sem resposta em 48h": {
+      "main": [[{ "node": "WhatsApp — Follow-up", "type": "main", "index": 0 }]]
+    },
+    "WhatsApp — Follow-up": {
+      "main": [[{ "node": "Marcar follow-up como enviado", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": {
+    "description": "Roda a cada hora. Busca leads em 'Novo Lead' sem resposta após 48h e que ainda não receberam follow-up. Envia mensagem de follow-up humanizada no WhatsApp e marca o lead para não enviar novamente.",
+    "trigger": "Cron — a cada 1 hora",
+    "variables": ["WHATSAPP_PHONE_NUMBER_ID", "WHATSAPP_ACCESS_TOKEN"]
+  }
+}

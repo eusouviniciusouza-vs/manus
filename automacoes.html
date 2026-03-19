@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Platform — Automações</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* PAGE HEADER */
+.page-header{margin-bottom:28px}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--purple-bg);border:1px solid rgba(123,109,201,.25);color:#6b5fc7;font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.ph-title{font-size:clamp(22px,3vw,32px);font-weight:700;color:var(--text);line-height:1.1;margin-bottom:6px}
+.ph-title em{color:var(--primary);font-style:italic}
+.ph-sub{font-size:13.5px;color:var(--text-muted);line-height:1.7;max-width:600px}
+
+/* SETUP BANNER */
+.setup-banner{background:var(--card);border:1px solid var(--border-light);border-radius:12px;padding:18px 22px;margin-bottom:28px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+.sb-step{display:flex;align-items:flex-start;gap:10px}
+.sb-num{width:24px;height:24px;border-radius:50%;background:rgba(26,92,62,.12);border:1px solid rgba(26,92,62,.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--primary);flex-shrink:0;margin-top:1px}
+.sb-step-text{flex:1}
+.sb-step-title{font-size:12.5px;color:var(--text);font-weight:600;margin-bottom:2px}
+.sb-step-sub{font-size:11px;color:var(--text-muted);line-height:1.5}
+
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border-light);border-radius:9px;padding:14px 16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent,transparent)}
+.stat-label{font-size:10.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:700;color:var(--text);line-height:1}
+.stat-sub{font-size:11px;color:var(--text-muted);margin-top:5px}
+
+/* FLOW CARDS */
+.flows-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.flow-card{background:var(--card);border:1px solid var(--border-light);border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.flow-card:hover{border-color:var(--primary-light);box-shadow:0 2px 12px rgba(26,92,62,.06)}
+.fc-header{padding:18px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:flex-start;gap:14px}
+.fc-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.fc-info{flex:1}
+.fc-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:4px}
+.fc-desc{font-size:12px;color:var(--text-muted);line-height:1.5}
+.fc-status{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;padding:3px 9px;border-radius:4px;font-weight:500;margin-top:7px}
+.status-active{background:var(--green-bg);color:#1a7a4a}
+.status-ready{background:rgba(26,92,62,.1);color:var(--primary)}
+.status-inactive{background:var(--border-light);color:var(--text-muted)}
+.fc-toggle{width:36px;height:20px;border-radius:10px;border:1.5px solid;cursor:pointer;position:relative;flex-shrink:0;transition:all .2s}
+.fc-toggle.on{background:#22a05a;border-color:#22a05a}
+.fc-toggle.off{background:var(--border);border-color:var(--border)}
+.fc-toggle::after{content:'';position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .2s}
+.fc-toggle.on::after{left:18px}
+.fc-toggle.off::after{left:2px}
+
+/* FLOW DIAGRAM */
+.flow-diagram{padding:16px 20px;border-bottom:1px solid var(--border-light);overflow-x:auto;background:var(--bg)}
+.flow-nodes{display:flex;align-items:center;gap:0;min-width:max-content}
+.flow-node{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:80px}
+.fn-box{padding:6px 10px;border-radius:6px;font-size:10.5px;text-align:center;border:1px solid;white-space:nowrap;font-weight:500}
+.fn-trigger{background:var(--purple-bg);border-color:rgba(123,109,201,.25);color:#6b5fc7}
+.fn-process{background:var(--blue-bg);border-color:rgba(75,110,140,.25);color:#3a6a90}
+.fn-condition{background:var(--amber-bg);border-color:rgba(201,124,75,.25);color:#a05e2a}
+.fn-action{background:var(--green-bg);border-color:rgba(26,92,62,.2);color:var(--primary)}
+.fn-wait{background:var(--border-light);border-color:var(--border);color:var(--text-muted)}
+.fn-label{font-size:9px;color:var(--text-muted);text-align:center;max-width:80px;line-height:1.3}
+.flow-arrow{color:var(--text-muted);font-size:12px;padding:0 4px;margin-top:-14px;flex-shrink:0}
+
+/* FLOW FOOTER */
+.fc-footer{padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.fc-vars{display:flex;gap:5px;flex-wrap:wrap;flex:1}
+.fc-var{font-size:10px;padding:2px 7px;border-radius:3px;background:var(--bg);border:1px solid var(--border-light);color:var(--text-muted);font-family:monospace}
+.fc-actions{display:flex;gap:6px}
+.fc-btn{padding:5px 12px;border-radius:6px;font-size:11.5px;font-weight:500;border:1px solid;cursor:pointer;transition:all .15s;white-space:nowrap}
+.fc-btn-copy{background:transparent;border-color:var(--border);color:var(--text-2)}
+.fc-btn-copy:hover{border-color:var(--primary);color:var(--primary)}
+.fc-btn-dl{background:var(--primary);border-color:var(--primary);color:#fff}
+.fc-btn-dl:hover{background:var(--primary-dark)}
+
+/* ENV TABLE */
+.env-section{margin-top:28px;background:var(--card);border:1px solid var(--border-light);border-radius:12px;padding:22px}
+.env-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:16px}
+.env-table{width:100%;border-collapse:collapse}
+.env-table th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);text-align:left;padding:0 10px 10px 0;border-bottom:1px solid var(--border-light)}
+.env-table td{padding:10px 10px 10px 0;border-bottom:1px solid var(--border-light);vertical-align:top}
+.env-table tr:last-child td{border-bottom:none}
+.env-key{font-family:monospace;font-size:12.5px;color:var(--primary);background:rgba(26,92,62,.08);padding:2px 8px;border-radius:4px}
+.env-desc{font-size:12.5px;color:var(--text-2)}
+.env-example{font-size:11px;color:var(--text-muted);margin-top:3px;font-family:monospace}
+.env-input{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-family:monospace;font-size:12px;color:var(--text);outline:none;transition:border-color .15s}
+.env-input:focus{border-color:var(--primary)}
+.env-input::placeholder{color:var(--text-muted)}
+
+/* WEBHOOK URLS */
+.webhook-section{margin-top:16px;background:var(--card);border:1px solid var(--border-light);border-radius:12px;padding:22px}
+.webhook-item{background:var(--bg);border:1px solid var(--border-light);border-radius:8px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.webhook-item:last-child{margin-bottom:0}
+.wi-label{font-size:11px;color:var(--text-muted);margin-bottom:4px}
+.wi-url{font-family:monospace;font-size:12px;color:var(--text-2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wi-copy{padding:5px 10px;border-radius:5px;font-size:11px;border:1px solid var(--border);background:transparent;color:var(--text-muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.wi-copy:hover{border-color:var(--primary);color:var(--primary)}
+.wi-copy.copied{border-color:#22a05a;color:#1a7a4a}
+
+@media(max-width:1100px){.flows-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}.setup-banner{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.sidebar{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <div class="sb-logo-mark">VS</div>
+      <div>
+        <div class="sb-logo-name">VS Platform</div>
+        <div class="sb-logo-sub">Agency Hub</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <a href="index.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.2" stroke="currentColor" stroke-width="1.3"/></svg>
+      Início
+    </a>
+
+    <!-- CLIENTES GROUP -->
+    <div class="sb-group-hd" onclick="toggleGroup('clientes')">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="5" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M1.5 13c0-2.21 2.015-4 4.5-4s4.5 1.79 4.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="11.5" cy="5" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M13.5 12.5c0-1.657-1.343-3-3-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Clientes
+      <svg class="sb-arrow" id="arrow-clientes" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub" id="sub-clientes">
+      <a href="clientes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Todos os Clientes</a>
+      <a href="cliente-detalhe.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Detalhe do Cliente</a>
+      <a href="gerador-leads.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Gerador de Leads</a>
+      <a href="universidade.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Universidade</a>
+      <a href="fornecedores.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Fornecedores</a>
+    </div>
+
+    <a href="crm.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      CRM / Pipeline
+    </a>
+    <a href="tarefas.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.3"/><path d="M5 8l2 2 4-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tarefas
+    </a>
+    <a href="calendario.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M5 1.5v2M11 1.5v2M2 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Calendário
+    </a>
+    <a href="relatorios.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 12l3.5-4 3 2.5L12 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Relatórios
+    </a>
+
+    <!-- MOVIMENTAÇÕES GROUP -->
+    <div class="sb-group-hd" onclick="toggleGroup('movs')">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M10 4l4 4-4 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Movimentações
+      <svg class="sb-arrow" id="arrow-movs" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub" id="sub-movs">
+      <a href="financeiro.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Financeiro</a>
+      <a href="lancamentos.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Lançamentos</a>
+      <a href="movimentacoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Movimentações</a>
+      <a href="recorrencias.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Recorrências</a>
+      <a href="dre.html" class="sb-sub-item"><span class="sb-sub-dot"></span>DRE</a>
+      <a href="metas.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Metas</a>
+    </div>
+
+    <a href="ia.html" class="sb-item">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 9.5S6.5 11 8 11s2.5-1.5 2.5-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6" cy="7" r=".8" fill="currentColor"/><circle cx="10" cy="7" r=".8" fill="currentColor"/></svg>
+      Assistente IA
+    </a>
+    <a href="automacoes.html" class="sb-item active">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><path d="M2 8h3l2-5 3 10 2-5h2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Automações
+    </a>
+
+    <!-- CONFIGURAÇÕES GROUP -->
+    <div class="sb-group-hd" onclick="toggleGroup('config')">
+      <svg class="ico" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.2" stroke="currentColor" stroke-width="1.3"/><path d="M8 1.5v1.8M8 12.7v1.8M1.5 8h1.8M12.7 8h1.8M3.4 3.4l1.3 1.3M11.3 11.3l1.3 1.3M3.4 12.6l1.3-1.3M11.3 4.7l1.3-1.3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Configurações
+      <svg class="sb-arrow" id="arrow-config" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="sb-sub" id="sub-config">
+      <a href="configuracoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Configurações</a>
+      <a href="integracoes.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Integrações</a>
+      <a href="usuarios.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Usuários</a>
+      <a href="times.html" class="sb-sub-item"><span class="sb-sub-dot"></span>Times</a>
+    </div>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-avatar-info">
+      <div class="sb-avatar">V</div>
+      <div>
+        <div class="sb-avatar-name">Vinicius</div>
+        <div class="sb-avatar-role">Founder · VS Marketing</div>
+      </div>
+    </div>
+    <a href="#" class="sb-signout" title="Sair">
+      <svg viewBox="0 0 16 16" fill="none" width="15" height="15"><path d="M6 2H3a1 1 0 00-1 1v10a1 1 0 001 1h3M10 11l3-3-3-3M13 8H6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">Automações n8n</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline" onclick="exportAll()">↓ Baixar todos os JSONs</button>
+      <a href="https://n8n.io" target="_blank" class="btn btn-primary">Abrir n8n →</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="ph-eyebrow">⚡ 5 workflows prontos</div>
+      <h1 class="ph-title">Automações do <em>funil comercial</em></h1>
+      <p class="ph-sub">Workflows prontos para importar no n8n. Cada JSON está documentado com as variáveis necessárias. Configure as variáveis de ambiente uma vez e todos os fluxos funcionam.</p>
+    </div>
+
+    <!-- SETUP STEPS -->
+    <div class="setup-banner">
+      <div class="sb-step">
+        <div class="sb-num">1</div>
+        <div class="sb-step-text">
+          <div class="sb-step-title">Instalar n8n</div>
+          <div class="sb-step-sub">n8n.io/cloud ou self-hosted via Docker. Versão cloud recomendada para começar.</div>
+        </div>
+      </div>
+      <div class="sb-step">
+        <div class="sb-num">2</div>
+        <div class="sb-step-text">
+          <div class="sb-step-title">Configurar variáveis</div>
+          <div class="sb-step-sub">Preencha os campos abaixo com suas credenciais. Salve nas variáveis de ambiente do n8n.</div>
+        </div>
+      </div>
+      <div class="sb-step">
+        <div class="sb-num">3</div>
+        <div class="sb-step-text">
+          <div class="sb-step-title">Importar workflows</div>
+          <div class="sb-step-sub">No n8n: menu → Import Workflow → cole o JSON ou faça upload do arquivo.</div>
+        </div>
+      </div>
+      <div class="sb-step">
+        <div class="sb-num">4</div>
+        <div class="sb-step-text">
+          <div class="sb-step-title">Ativar e testar</div>
+          <div class="sb-step-sub">Ative o workflow, copie a URL do webhook e configure na origem (Meta Ads, formulário, etc).</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card" style="--accent:#22a05a">
+        <div class="stat-label">Workflows ativos</div>
+        <div class="stat-value" id="statAtivos">0</div>
+        <div class="stat-sub">de 5 disponíveis</div>
+      </div>
+      <div class="stat-card" style="--accent:#7b6dc9">
+        <div class="stat-label">Execuções hoje</div>
+        <div class="stat-value">—</div>
+        <div class="stat-sub">Conecte o n8n</div>
+      </div>
+      <div class="stat-card" style="--accent:var(--primary)">
+        <div class="stat-label">Leads automatizados</div>
+        <div class="stat-value">—</div>
+        <div class="stat-sub">Após ativar fluxo 01</div>
+      </div>
+      <div class="stat-card" style="--accent:#4b6e8c">
+        <div class="stat-label">Follow-ups enviados</div>
+        <div class="stat-value">—</div>
+        <div class="stat-sub">Após ativar fluxo 02</div>
+      </div>
+      <div class="stat-card" style="--accent:#c97c4b">
+        <div class="stat-label">Reuniões confirmadas</div>
+        <div class="stat-value">—</div>
+        <div class="stat-sub">Após ativar fluxo 03</div>
+      </div>
+    </div>
+
+    <!-- FLOWS GRID -->
+    <div class="flows-grid">
+
+      <!-- FLOW 01 -->
+      <div class="flow-card" id="card-01">
+        <div class="fc-header">
+          <div class="fc-icon" style="background:var(--purple-bg)">📥</div>
+          <div class="fc-info">
+            <div class="fc-title">01 · Entrada de Lead</div>
+            <div class="fc-desc">Recebe leads de qualquer origem via webhook, normaliza os dados, salva no Google Sheets, envia boas-vindas e alerta o SDR.</div>
+            <div class="fc-status status-ready">● Pronto para ativar</div>
+          </div>
+          <div class="fc-toggle off" id="toggle-01" onclick="toggleFlow('01',this)"></div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-nodes">
+            <div class="flow-node"><div class="fn-box fn-trigger">Webhook POST</div><div class="fn-label">Lead entra</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Normalizar</div><div class="fn-label">Nome, tel, produto</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-condition">Tem tel?</div><div class="fn-label">Valida contato</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">Google Sheets</div><div class="fn-label">Salvar lead</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Boas-vindas</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp SDR</div><div class="fn-label">Alerta equipe</div></div>
+          </div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-vars">
+            <span class="fc-var">WHATSAPP_PHONE_NUMBER_ID</span>
+            <span class="fc-var">WHATSAPP_ACCESS_TOKEN</span>
+            <span class="fc-var">SDR_WHATSAPP</span>
+          </div>
+          <div class="fc-actions">
+            <button class="fc-btn fc-btn-copy" onclick="copyJSON('automacoes/01_entrada_lead.json', this)">Copiar JSON</button>
+            <button class="fc-btn fc-btn-dl" onclick="downloadJSON('automacoes/01_entrada_lead.json','01_entrada_lead.json')">↓ Baixar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOW 02 -->
+      <div class="flow-card" id="card-02">
+        <div class="fc-header">
+          <div class="fc-icon" style="background:var(--amber-bg)">⏰</div>
+          <div class="fc-info">
+            <div class="fc-title">02 · Follow-up 48h</div>
+            <div class="fc-desc">Roda a cada hora. Leads em "Novo Lead" sem resposta há 48h recebem mensagem de follow-up humanizada automaticamente.</div>
+            <div class="fc-status status-ready">● Pronto para ativar</div>
+          </div>
+          <div class="fc-toggle off" id="toggle-02" onclick="toggleFlow('02',this)"></div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-nodes">
+            <div class="flow-node"><div class="fn-box fn-trigger">Cron 1h</div><div class="fn-label">A cada hora</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Ler Sheets</div><div class="fn-label">Todos os leads</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-condition">+48h sem resp?</div><div class="fn-label">Filtra elegíveis</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Follow-up</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Marcar Sheets</div><div class="fn-label">followup_enviado</div></div>
+          </div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-vars">
+            <span class="fc-var">WHATSAPP_PHONE_NUMBER_ID</span>
+            <span class="fc-var">WHATSAPP_ACCESS_TOKEN</span>
+          </div>
+          <div class="fc-actions">
+            <button class="fc-btn fc-btn-copy" onclick="copyJSON('automacoes/02_followup_48h.json', this)">Copiar JSON</button>
+            <button class="fc-btn fc-btn-dl" onclick="downloadJSON('automacoes/02_followup_48h.json','02_followup_48h.json')">↓ Baixar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOW 03 -->
+      <div class="flow-card" id="card-03">
+        <div class="fc-header">
+          <div class="fc-icon" style="background:var(--blue-bg)">📅</div>
+          <div class="fc-info">
+            <div class="fc-title">03 · Confirmação de Reunião</div>
+            <div class="fc-desc">Disparado quando lead entra em "Reunião Agendada". Envia confirmação imediata + lembrete 24h antes + lembrete 1h antes.</div>
+            <div class="fc-status status-ready">● Pronto para ativar</div>
+          </div>
+          <div class="fc-toggle off" id="toggle-03" onclick="toggleFlow('03',this)"></div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-nodes">
+            <div class="flow-node"><div class="fn-box fn-trigger">Webhook CRM</div><div class="fn-label">Reunião agendada</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Confirmação</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-wait">Wait 24h–</div><div class="fn-label">Aguarda</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Lembrete 24h</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-wait">Wait 23h</div><div class="fn-label">Aguarda</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Lembrete 1h</div></div>
+          </div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-vars">
+            <span class="fc-var">WHATSAPP_PHONE_NUMBER_ID</span>
+            <span class="fc-var">WHATSAPP_ACCESS_TOKEN</span>
+          </div>
+          <div class="fc-actions">
+            <button class="fc-btn fc-btn-copy" onclick="copyJSON('automacoes/03_confirmacao_reuniao.json', this)">Copiar JSON</button>
+            <button class="fc-btn fc-btn-dl" onclick="downloadJSON('automacoes/03_confirmacao_reuniao.json','03_confirmacao_reuniao.json')">↓ Baixar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOW 04 -->
+      <div class="flow-card" id="card-04">
+        <div class="fc-header">
+          <div class="fc-icon" style="background:rgba(26,92,62,.1)">📄</div>
+          <div class="fc-info">
+            <div class="fc-title">04 · Nutrição Pós-Proposta</div>
+            <div class="fc-desc">Sequência de 4 mensagens após proposta enviada: D+0 confirmação, D+2 check-in suave, D+5 urgência, D+7 alerta SDR para intervenção manual.</div>
+            <div class="fc-status status-ready">● Pronto para ativar</div>
+          </div>
+          <div class="fc-toggle off" id="toggle-04" onclick="toggleFlow('04',this)"></div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-nodes">
+            <div class="flow-node"><div class="fn-box fn-trigger">Webhook CRM</div><div class="fn-label">Proposta enviada</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">Msg D+0</div><div class="fn-label">Confirmação</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-wait">Wait 2d</div><div class="fn-label">Aguarda</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">Msg D+2</div><div class="fn-label">Check-in</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-wait">Wait 3d</div><div class="fn-label">Aguarda</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">Msg D+5</div><div class="fn-label">Urgência</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">SDR D+7</div><div class="fn-label">Alerta manual</div></div>
+          </div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-vars">
+            <span class="fc-var">WHATSAPP_PHONE_NUMBER_ID</span>
+            <span class="fc-var">WHATSAPP_ACCESS_TOKEN</span>
+            <span class="fc-var">SDR_WHATSAPP</span>
+          </div>
+          <div class="fc-actions">
+            <button class="fc-btn fc-btn-copy" onclick="copyJSON('automacoes/04_nutricao_proposta.json', this)">Copiar JSON</button>
+            <button class="fc-btn fc-btn-dl" onclick="downloadJSON('automacoes/04_nutricao_proposta.json','04_nutricao_proposta.json')">↓ Baixar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FLOW 05 — full width -->
+      <div class="flow-card" id="card-05" style="grid-column:1/-1">
+        <div class="fc-header">
+          <div class="fc-icon" style="background:var(--green-bg)">📊</div>
+          <div class="fc-info">
+            <div class="fc-title">05 · Relatório Semanal para Clientes</div>
+            <div class="fc-desc">Toda segunda às 9h: busca todos os clientes ativos, calcula métricas da semana (leads, reuniões, propostas, fechamentos) e envia relatório resumido via WhatsApp para cada cliente. Loga o envio.</div>
+            <div class="fc-status status-ready">● Pronto para ativar</div>
+          </div>
+          <div class="fc-toggle off" id="toggle-05" onclick="toggleFlow('05',this)"></div>
+        </div>
+        <div class="flow-diagram">
+          <div class="flow-nodes">
+            <div class="flow-node"><div class="fn-box fn-trigger">Cron Segunda 9h</div><div class="fn-label">Semanal</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Ler Clientes</div><div class="fn-label">Sheets — ativos</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Para cada cliente</div><div class="fn-label">Loop</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Ler Leads</div><div class="fn-label">Última semana</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-condition">Calcular métricas</div><div class="fn-label">JS · leads, reuniões...</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-action">WhatsApp</div><div class="fn-label">Relatório formatado</div></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><div class="fn-box fn-process">Logar Sheets</div><div class="fn-label">Registro de envio</div></div>
+          </div>
+        </div>
+        <div class="fc-footer">
+          <div class="fc-vars">
+            <span class="fc-var">WHATSAPP_PHONE_NUMBER_ID</span>
+            <span class="fc-var">WHATSAPP_ACCESS_TOKEN</span>
+          </div>
+          <div class="fc-actions">
+            <button class="fc-btn fc-btn-copy" onclick="copyJSON('automacoes/05_relatorio_semanal.json', this)">Copiar JSON</button>
+            <button class="fc-btn fc-btn-dl" onclick="downloadJSON('automacoes/05_relatorio_semanal.json','05_relatorio_semanal.json')">↓ Baixar</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ENV VARIABLES -->
+    <div class="env-section">
+      <div class="env-title">Variáveis de ambiente necessárias</div>
+      <table class="env-table">
+        <thead>
+          <tr>
+            <th style="width:240px">Variável</th>
+            <th>Descrição</th>
+            <th style="width:280px">Seu valor</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="env-key">WHATSAPP_PHONE_NUMBER_ID</span></td>
+            <td>
+              <div class="env-desc">ID do número de telefone no Meta WhatsApp Business API</div>
+              <div class="env-example">Onde encontrar: Meta Business Suite → WhatsApp Manager → Número</div>
+            </td>
+            <td><input class="env-input" type="text" placeholder="Ex: 123456789012345" id="env-phone-id"></td>
+          </tr>
+          <tr>
+            <td><span class="env-key">WHATSAPP_ACCESS_TOKEN</span></td>
+            <td>
+              <div class="env-desc">Token de acesso permanente do WhatsApp Business API</div>
+              <div class="env-example">Onde encontrar: Meta for Developers → App → WhatsApp → Access Token</div>
+            </td>
+            <td><input class="env-input" type="password" placeholder="EAAxxxxxxxxxxxxxxxx..." id="env-token"></td>
+          </tr>
+          <tr>
+            <td><span class="env-key">SDR_WHATSAPP</span></td>
+            <td>
+              <div class="env-desc">Número WhatsApp do SDR/responsável que recebe os alertas</div>
+              <div class="env-example">Formato: (11) 99999-9999</div>
+            </td>
+            <td><input class="env-input" type="text" placeholder="(11) 99999-9999" id="env-sdr"></td>
+          </tr>
+          <tr>
+            <td><span class="env-key">GOOGLE_SHEET_ID</span></td>
+            <td>
+              <div class="env-desc">ID da planilha Google Sheets usada como banco de dados de leads</div>
+              <div class="env-example">Onde encontrar: URL da planilha → /d/[ESTE_ID]/edit</div>
+            </td>
+            <td><input class="env-input" type="text" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms" id="env-sheet"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;display:flex;gap:8px">
+        <button class="btn btn-primary" onclick="gerarEnvFile()">↓ Gerar .env file</button>
+        <button class="btn btn-outline" onclick="copiarEnv()">Copiar como variáveis n8n</button>
+      </div>
+    </div>
+
+    <!-- WEBHOOK URLS -->
+    <div class="webhook-section">
+      <div class="env-title" style="margin-bottom:14px">URLs dos Webhooks</div>
+      <p style="font-size:12.5px;color:var(--text-muted);margin-bottom:14px">Configure estas URLs como destino nos formulários, Meta Ads e no CRM para disparar os workflows.</p>
+      <div class="webhook-item">
+        <div style="flex:1">
+          <div class="wi-label">01 · Entrada de Lead (Meta Ads, formulários, Instagram)</div>
+          <div class="wi-url" id="url-01">https://SEU_N8N.app.n8n.cloud/webhook/vs-lead-entrada</div>
+        </div>
+        <button class="wi-copy" onclick="copyUrl('url-01',this)">Copiar</button>
+      </div>
+      <div class="webhook-item">
+        <div style="flex:1">
+          <div class="wi-label">03 · Confirmação de Reunião (chamado pelo CRM ao mover etapa)</div>
+          <div class="wi-url" id="url-03">https://SEU_N8N.app.n8n.cloud/webhook/vs-reuniao-agendada</div>
+        </div>
+        <button class="wi-copy" onclick="copyUrl('url-03',this)">Copiar</button>
+      </div>
+      <div class="webhook-item">
+        <div style="flex:1">
+          <div class="wi-label">04 · Nutrição Pós-Proposta (chamado pelo CRM ao enviar proposta)</div>
+          <div class="wi-url" id="url-04">https://SEU_N8N.app.n8n.cloud/webhook/vs-proposta-enviada</div>
+        </div>
+        <button class="wi-copy" onclick="copyUrl('url-04',this)">Copiar</button>
+      </div>
+      <div style="margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:8px;border:1px solid var(--border-light)">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px">Personalizar URL base do n8n</div>
+        <input type="text" class="env-input" placeholder="https://SEU_N8N.app.n8n.cloud" id="n8n-base-url" oninput="atualizarUrls(this.value)" style="max-width:380px">
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// Toggle flows
+let activeFlows = 0;
+function toggleFlow(id, el) {
+  const isOn = el.classList.contains('on');
+  el.classList.toggle('on', !isOn);
+  el.classList.toggle('off', isOn);
+  const card = document.getElementById('card-' + id);
+  const statusEl = card.querySelector('.fc-status');
+  if(!isOn) {
+    statusEl.className = 'fc-status status-active';
+    statusEl.textContent = '● Ativo';
+    activeFlows++;
+  } else {
+    statusEl.className = 'fc-status status-ready';
+    statusEl.textContent = '● Pronto para ativar';
+    activeFlows = Math.max(0, activeFlows - 1);
+  }
+  document.getElementById('statAtivos').textContent = activeFlows;
+}
+
+// Copy/download JSON
+async function copyJSON(path, btn) {
+  try {
+    const res = await fetch(path);
+    const text = await res.text();
+    await navigator.clipboard.writeText(text);
+    const orig = btn.textContent;
+    btn.textContent = '✓ Copiado!';
+    btn.style.borderColor = '#22a05a';
+    btn.style.color = '#1a7a4a';
+    setTimeout(() => { btn.textContent = orig; btn.style.borderColor = ''; btn.style.color = ''; }, 2000);
+  } catch(e) {
+    btn.textContent = 'Erro';
+  }
+}
+
+async function downloadJSON(path, filename) {
+  try {
+    const res = await fetch(path);
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('Abra o arquivo diretamente em: ' + path);
+  }
+}
+
+async function exportAll() {
+  const files = [
+    '01_entrada_lead.json','02_followup_48h.json',
+    '03_confirmacao_reuniao.json','04_nutricao_proposta.json','05_relatorio_semanal.json'
+  ];
+  for(const f of files) await downloadJSON('automacoes/' + f, f);
+}
+
+// Copy URL
+function copyUrl(id, btn) {
+  const url = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(url).then(() => {
+    btn.textContent = '✓ Copiado';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// Update webhook URLs
+function atualizarUrls(base) {
+  if(!base) return;
+  const b = base.replace(/\/$/, '');
+  document.getElementById('url-01').textContent = b + '/webhook/vs-lead-entrada';
+  document.getElementById('url-03').textContent = b + '/webhook/vs-reuniao-agendada';
+  document.getElementById('url-04').textContent = b + '/webhook/vs-proposta-enviada';
+}
+
+// Generate .env
+function gerarEnvFile() {
+  const phoneId = document.getElementById('env-phone-id').value || 'SEU_PHONE_NUMBER_ID';
+  const token = document.getElementById('env-token').value || 'SEU_ACCESS_TOKEN';
+  const sdr = document.getElementById('env-sdr').value || 'SEU_NUMERO_SDR';
+  const sheet = document.getElementById('env-sheet').value || 'SEU_SHEET_ID';
+  const content = `# VS Marketing — n8n Environment Variables\nWHATSAPP_PHONE_NUMBER_ID=${phoneId}\nWHATSAPP_ACCESS_TOKEN=${token}\nSDR_WHATSAPP=${sdr}\nGOOGLE_SHEET_ID=${sheet}\n`;
+  const blob = new Blob([content], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download='.env.n8n'; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function copiarEnv() {
+  const phoneId = document.getElementById('env-phone-id').value || 'SEU_PHONE_NUMBER_ID';
+  const token = document.getElementById('env-token').value || 'SEU_ACCESS_TOKEN';
+  const sdr = document.getElementById('env-sdr').value || 'SEU_NUMERO_SDR';
+  const sheet = document.getElementById('env-sheet').value || 'SEU_SHEET_ID';
+  const text = `WHATSAPP_PHONE_NUMBER_ID: ${phoneId}\nWHATSAPP_ACCESS_TOKEN: ${token}\nSDR_WHATSAPP: ${sdr}\nGOOGLE_SHEET_ID: ${sheet}`;
+  navigator.clipboard.writeText(text).then(() => alert('Variáveis copiadas!'));
+}
+</script>
+<script src="shared.js"></script>
+</body>
+</html>

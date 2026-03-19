@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VS Marketing — Planner de Conteúdo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --noir:#0A0A0A;--noir2:#0F0F0F;--noir3:#151515;--noir4:#1C1C1C;--noir5:#222;
+  --cream:#EAF0EB;--cream2:rgba(245,240,232,.6);--cream3:rgba(245,240,232,.12);--cream4:rgba(245,240,232,.05);
+  --gold:#2E7D58;--gold2:rgba(201,168,76,.18);--gold3:rgba(201,168,76,.07);
+  --gris:#6A6050;--green:#3DAD72;--green2:rgba(61,173,114,.15);
+  --red:#C84B4B;--red2:rgba(200,75,75,.15);
+  --blue:#4B6E8C;--blue2:rgba(75,110,140,.15);
+  --amber:#C97C4B;--amber2:rgba(201,124,75,.15);
+  --purple:#7B6DC9;--purple2:rgba(123,109,201,.15);
+  --f-d:'Cormorant Garamond',Georgia,serif;--f-ui:'DM Sans',sans-serif;--sidebar:230px;
+}
+html,body{height:100%;background:var(--noir);color:var(--cream);font-family:var(--f-ui);font-size:13.5px}
+
+/* SIDEBAR */
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar);background:var(--noir2);border-right:1px solid rgba(255,255,255,.04);display:flex;flex-direction:column;z-index:200}
+.sb-top{padding:28px 22px 22px;border-bottom:1px solid rgba(255,255,255,.04)}
+.sb-vs-mark{font-family:var(--f-d);font-size:11px;font-weight:500;color:var(--gold);letter-spacing:.15em;text-transform:uppercase;margin-bottom:18px}
+.sb-client-avatar{width:42px;height:42px;border-radius:10px;background:var(--gold2);border:1px solid rgba(201,168,76,.3);display:flex;align-items:center;justify-content:center;font-family:var(--f-d);font-size:18px;font-weight:600;color:var(--gold);margin-bottom:10px}
+.sb-client-name{font-family:var(--f-d);font-size:17px;font-weight:400;color:var(--cream);line-height:1.2}
+.sb-client-seg{font-size:11px;color:var(--gris);margin-top:3px}
+.sb-progress-wrap{margin-top:16px}
+.sb-prog-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--gris);margin-bottom:6px}
+.sb-prog-bar{height:3px;background:var(--noir4);border-radius:2px;overflow:hidden}
+.sb-prog-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--gold),#e0c070)}
+.sb-nav{flex:1;padding:14px 12px;overflow-y:auto}
+.sb-sec{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris);padding:0 10px;margin:20px 0 6px}
+.sb-sec:first-child{margin-top:4px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;color:rgba(245,240,232,.38);font-size:13px;cursor:pointer;transition:all .15s;margin-bottom:2px;text-decoration:none;border-left:2px solid transparent}
+.sb-item:hover{background:var(--cream4);color:var(--cream2)}
+.sb-item.active{background:var(--gold2);color:var(--gold);border-left-color:var(--gold)}
+.sb-item.locked{opacity:.35;cursor:not-allowed;pointer-events:none}
+.sb-icon{width:15px;height:15px;flex-shrink:0;opacity:.6}
+.sb-item.active .sb-icon{opacity:1}
+.sb-item-status{margin-left:auto;width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.status-done{background:var(--green)}
+.status-active{background:var(--gold);animation:pulse2 2s infinite}
+.status-pending{background:var(--noir5);border:1px solid var(--gris)}
+@keyframes pulse2{0%,100%{opacity:1}50%{opacity:.4}}
+.sb-footer{padding:14px 18px 20px;border-top:1px solid rgba(255,255,255,.04)}
+.sb-contact{font-size:11px;color:var(--gris);line-height:1.6}
+.sb-contact a{color:var(--gold);text-decoration:none}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.04);padding:14px 28px;display:flex;align-items:center;justify-content:space-between}
+.topbar-breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px}
+.tb-root{color:var(--gris);text-decoration:none}
+.tb-sep{color:var(--gris);opacity:.4}
+.tb-current{color:var(--cream);font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:7px;font-family:var(--f-ui);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;border:1px solid;text-decoration:none}
+.btn-ghost{background:transparent;border-color:rgba(255,255,255,.08);color:var(--cream2)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-gold{background:var(--gold);border-color:var(--gold);color:var(--noir);font-weight:600}
+.btn-gold:hover{background:#d4b35a}
+
+/* CONTENT */
+.content{padding:28px 28px 60px;flex:1}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:22px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.ph-left{flex:1}
+.ph-eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--gold2);border:1px solid rgba(201,168,76,.25);color:var(--gold);font-size:10px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:4px 12px;border-radius:20px;margin-bottom:12px}
+.ph-dot{width:5px;height:5px;background:var(--gold);border-radius:50%;animation:pulse2 2s infinite}
+.ph-title{font-family:var(--f-d);font-size:clamp(24px,3vw,36px);font-weight:300;color:var(--cream);line-height:1.1;letter-spacing:.01em;margin-bottom:6px}
+.ph-sub{font-size:13px;color:var(--gris);line-height:1.7;font-weight:300}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat-card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:10px;padding:16px 18px}
+.sc-n{font-family:var(--f-d);font-size:28px;font-weight:300;color:var(--cream);line-height:1}
+.sc-n span{font-size:14px;color:var(--gris);font-family:var(--f-ui)}
+.sc-l{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.sc-sub{font-size:11px;margin-top:6px;display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:3px}
+
+/* ACTION BANNER */
+.action-banner{background:var(--gold2);border:1px solid rgba(201,168,76,.3);border-radius:12px;padding:16px 20px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ab-left{display:flex;align-items:center;gap:12px}
+.ab-icon{font-size:20px}
+.ab-title{font-family:var(--f-d);font-size:16px;font-weight:400;color:var(--cream)}
+.ab-sub{font-size:12px;color:var(--gris);margin-top:2px}
+
+/* FILTERS */
+.filters{display:flex;align-items:center;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.filter-chip{padding:6px 14px;border-radius:20px;font-size:12px;border:1px solid rgba(255,255,255,.08);color:var(--cream2);cursor:pointer;transition:all .15s;background:transparent}
+.filter-chip:hover{border-color:var(--gold);color:var(--gold)}
+.filter-chip.active{background:var(--gold2);border-color:rgba(201,168,76,.35);color:var(--gold)}
+.filter-sep{width:1px;height:20px;background:rgba(255,255,255,.08);margin:0 4px}
+
+/* MONTH HEADER */
+.month-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.mh-title{font-family:var(--f-d);font-size:20px;font-weight:300;color:var(--cream)}
+.mh-nav{display:flex;align-items:center;gap:4px}
+.mh-btn{width:28px;height:28px;border-radius:6px;border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--cream2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.mh-btn:hover{border-color:var(--gold);color:var(--gold)}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:20px}
+.pr-label{font-size:11.5px;color:var(--gris);white-space:nowrap}
+.pr-bar{flex:1;height:5px;background:var(--noir4);border-radius:3px;overflow:hidden}
+.pr-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),#e0c070);transition:width .6s ease}
+.pr-pct{font-size:11.5px;color:var(--gold);white-space:nowrap;font-weight:500}
+
+/* POST GRID */
+.posts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.post-card{background:var(--noir2);border:1px solid rgba(255,255,255,.05);border-radius:10px;overflow:hidden;cursor:pointer;transition:all .2s;position:relative}
+.post-card:hover{border-color:rgba(201,168,76,.25);transform:translateY(-2px)}
+.post-thumb{height:120px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.post-status-dot{position:absolute;top:8px;right:8px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.04em}
+.ps-approved{background:var(--green2);color:#7fcfa8}
+.ps-pending{background:var(--gold2);color:var(--gold)}
+.ps-filming{background:var(--blue2);color:#8fb8d8}
+.ps-producing{background:var(--purple2);color:#b0a5e8}
+.post-body{padding:12px}
+.post-day{font-size:10px;color:var(--gris);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.post-title{font-size:13px;color:var(--cream);line-height:1.4;margin-bottom:8px;font-weight:400}
+.post-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.post-tag{font-size:10px;padding:2px 7px;border-radius:3px;font-weight:500}
+.tag-reels{background:var(--red2);color:#e88888}
+.tag-carrossel{background:var(--blue2);color:#8fb8d8}
+.tag-feed{background:var(--purple2);color:#b0a5e8}
+.tag-stories{background:var(--amber2);color:#dfa880}
+.post-actions{padding:8px 12px;border-top:1px solid rgba(255,255,255,.04);display:flex;gap:6px}
+.pa-btn{flex:1;padding:6px 0;border-radius:5px;font-size:11px;font-weight:500;border:1px solid;cursor:pointer;transition:all .15s;text-align:center;font-family:var(--f-ui)}
+.pa-approve{background:transparent;border-color:var(--green);color:var(--green)}
+.pa-approve:hover{background:var(--green2)}
+.pa-review{background:transparent;border-color:rgba(255,255,255,.12);color:var(--cream2)}
+.pa-review:hover{border-color:var(--gold);color:var(--gold)}
+.pa-approved-state{background:var(--green2);border-color:var(--green);color:#7fcfa8;flex:1;padding:6px 0;border-radius:5px;font-size:11px;font-weight:500;text-align:center}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{background:var(--noir2);border:1px solid rgba(255,255,255,.08);border-radius:14px;width:100%;max-width:520px;max-height:80vh;overflow-y:auto}
+.modal-header{padding:20px 22px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:var(--f-d);font-size:18px;font-weight:400;color:var(--cream)}
+.modal-close{width:28px;height:28px;border-radius:6px;background:var(--noir4);border:1px solid rgba(255,255,255,.06);color:var(--gris);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .15s}
+.modal-close:hover{background:var(--gold2);color:var(--gold)}
+.modal-body{padding:22px}
+.mb-field{margin-bottom:16px}
+.mb-label{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--gris);margin-bottom:6px}
+.mb-value{font-size:13.5px;color:var(--cream2);line-height:1.6}
+.mb-script{background:var(--noir3);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:14px;font-size:13px;color:var(--cream2);line-height:1.7;white-space:pre-wrap}
+.mb-footer{padding:14px 22px;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:8px;justify-content:flex-end}
+
+@media(max-width:1024px){.sidebar{display:none}.main{margin-left:0}.stats-row{grid-template-columns:1fr 1fr}.posts-grid{grid-template-columns:1fr 1fr}}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(201,168,76,.15);border-radius:2px}
+</style>
+</head>
+<body>
+
+<nav class="sidebar">
+  <div class="sb-top">
+    <div class="sb-vs-mark">VS Marketing</div>
+    <div class="sb-client-avatar">C</div>
+    <div class="sb-client-name">Clínica Vida</div>
+    <div class="sb-client-seg">Clínica / Saúde · Tráfego + Conteúdo</div>
+    <div class="sb-progress-wrap">
+      <div class="sb-prog-label"><span>Progresso geral</span><span>40%</span></div>
+      <div class="sb-prog-bar"><div class="sb-prog-fill" style="width:40%"></div></div>
+    </div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Visão Geral</div>
+    <a href="index.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5" stroke="currentColor" stroke-width="1.3"/></svg>
+      Dashboard
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Etapas do Projeto</div>
+    <a href="onboarding.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 13.5c0-2.485 2.462-4.5 5.5-4.5s5.5 2.015 5.5 4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Onboarding & Extração
+      <div class="sb-item-status status-done"></div>
+    </a>
+    <a href="conteudo.html" class="sb-item active">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 3h10M3 6h7M3 9h10M3 12h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Planner de Conteúdo
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="trafego.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 11L6 7l3 3 5-6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tráfego Pago
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <a href="landing.html" class="sb-item locked">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M3 13V7l5-5 5 5v6M6 13v-4h4v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Landing Page
+      <div class="sb-item-status status-pending"></div>
+    </a>
+    <a href="crm/dashboard_crm_vs.html" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M2 12V4a1 1 0 011-1h10a1 1 0 011 1v8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 12h14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      CRM Comercial
+      <div class="sb-item-status status-active"></div>
+    </a>
+    <div class="sb-sec">Suporte</div>
+    <a href="#" class="sb-item">
+      <svg class="sb-icon" viewBox="0 0 16 16" fill="none"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13z" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.5v3M8 10.5v.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      Suporte
+    </a>
+  </div>
+  <div class="sb-footer">
+    <div class="sb-contact">Dúvidas? Fale com a equipe<br><a href="#">WhatsApp →</a></div>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-breadcrumb">
+      <a href="index.html" class="tb-root">Área do Cliente</a>
+      <span class="tb-sep">/</span>
+      <span class="tb-current">Planner de Conteúdo — Abril 2025</span>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-ghost" style="font-size:12px" onclick="approveAll()">Aprovar todos ✓</button>
+      <a href="#" class="btn btn-ghost" style="font-size:12px">↓ Exportar PDF</a>
+      <a href="../login.html" class="btn btn-ghost" style="font-size:12px">Sair</a>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="ph-left">
+        <div class="ph-eyebrow"><span class="ph-dot"></span>Aguardando aprovação</div>
+        <h1 class="ph-title">Planner de Conteúdo</h1>
+        <p class="ph-sub">Revise os posts, aprove os que estão prontos e sinalize os que precisam de ajuste. A produção começa após sua aprovação.</p>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="sc-n" id="statTotal">32</div>
+        <div class="sc-l">Posts planejados</div>
+        <div class="sc-sub" style="background:var(--gold3);color:var(--gold)">Abril 2025</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-n" id="statApproved" style="color:var(--green)">8</div>
+        <div class="sc-l">Aprovados</div>
+        <div class="sc-sub" style="background:var(--green2);color:#7fcfa8" id="statApprovedPct">25%</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-n" style="color:var(--gold)" id="statPending">18</div>
+        <div class="sc-l">Aguardando revisão</div>
+        <div class="sc-sub" style="background:var(--gold2);color:var(--gold)">Sua ação</div>
+      </div>
+      <div class="stat-card">
+        <div class="sc-n" style="color:var(--blue)" id="statFilming">6</div>
+        <div class="sc-l">Para você gravar</div>
+        <div class="sc-sub" style="background:var(--blue2);color:#8fb8d8">For You Posts</div>
+      </div>
+    </div>
+
+    <!-- ACTION BANNER -->
+    <div class="action-banner">
+      <div class="ab-left">
+        <div class="ab-icon">✦</div>
+        <div>
+          <div class="ab-title">Sua aprovação libera a produção</div>
+          <div class="ab-sub">Clique em "Aprovar" em cada post ou use "Aprovar todos" para confirmar o planner completo. Posts marcados ficam em produção imediatamente.</div>
+        </div>
+      </div>
+      <button class="btn btn-gold" onclick="approveAll()">Aprovar todos →</button>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <button class="filter-chip active" onclick="filterPosts('todos',this)">Todos (32)</button>
+      <button class="filter-chip" onclick="filterPosts('pendente',this)">Aguardando (18)</button>
+      <button class="filter-chip" onclick="filterPosts('aprovado',this)">Aprovados (8)</button>
+      <button class="filter-chip" onclick="filterPosts('filming',this)">Para gravar (6)</button>
+      <div class="filter-sep"></div>
+      <button class="filter-chip" onclick="filterPosts('reels',this)">Reels</button>
+      <button class="filter-chip" onclick="filterPosts('carrossel',this)">Carrossel</button>
+      <button class="filter-chip" onclick="filterPosts('stories',this)">Stories</button>
+    </div>
+
+    <!-- MONTH HEADER -->
+    <div class="month-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="mh-btn" onclick="changeMonth(-1)">‹</button>
+        <div class="mh-title" id="monthTitle">—</div>
+        <button class="mh-btn" onclick="changeMonth(1)">›</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-ghost" style="font-size:12px" onclick="openNewPost()">
+          <svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Adicionar post
+        </button>
+        <button class="btn btn-gold" style="font-size:12px" onclick="approveAll()">Aprovar todos →</button>
+      </div>
+    </div>
+    <div class="progress-row">
+      <div class="pr-label">Progresso de aprovação</div>
+      <div class="pr-bar"><div class="pr-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="pr-pct" id="progressPct">0% aprovado</div>
+    </div>
+
+    <!-- POSTS GRID -->
+
+    <!-- POSTS GRID — rendered by JS -->
+    <div class="posts-grid" id="postsGrid"></div>
+
+  </div>
+</main>
+
+<!-- ── MODAL: Ver roteiro ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeViewModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Roteiro do Post</div>
+      <button class="modal-close" onclick="closeViewModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="mb-field"><div class="mb-label">Formato</div><div class="mb-value" id="modalFormat">—</div></div>
+      <div class="mb-field"><div class="mb-label">Objetivo</div><div class="mb-value" id="modalObjective">—</div></div>
+      <div class="mb-field"><div class="mb-label">Roteiro / Legenda</div><div class="mb-script" id="modalScript">—</div></div>
+    </div>
+    <div class="mb-footer">
+      <button class="btn btn-ghost" onclick="closeViewModal()">Fechar</button>
+      <button class="btn btn-gold" id="modalApproveBtn">Aprovar este post</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL: Adicionar / Editar post ── -->
+<div class="modal-overlay" id="editOverlay" onclick="if(event.target===this)closeEditModal()" style="align-items:center">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <div class="modal-title" id="editModalTitle">Novo Post</div>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div class="mb-label" style="margin-bottom:5px">Data de publicação</div>
+          <input type="date" id="ef-date" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none">
+        </div>
+        <div>
+          <div class="mb-label" style="margin-bottom:5px">Formato</div>
+          <select id="ef-type" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none;appearance:none">
+            <option value="reels">Reels</option>
+            <option value="carrossel">Carrossel</option>
+            <option value="stories">Stories</option>
+            <option value="feed">Feed</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="mb-label" style="margin-bottom:5px">Título / Tema do post</div>
+        <input type="text" id="ef-title" placeholder="Ex: 5 erros de colorimetria que envelhecem qualquer look" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div class="mb-label" style="margin-bottom:5px">Emoji / Ícone</div>
+          <input type="text" id="ef-emoji" placeholder="🎬" maxlength="4" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:20px;outline:none;text-align:center">
+        </div>
+        <div>
+          <div class="mb-label" style="margin-bottom:5px">Status</div>
+          <select id="ef-status" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none;appearance:none">
+            <option value="pendente">Pendente (aguardando aprovação)</option>
+            <option value="aprovado">Aprovado</option>
+            <option value="filming">Para gravar (cliente)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="mb-label" style="margin-bottom:5px">Objetivo do post</div>
+        <input type="text" id="ef-objective" placeholder="Ex: Awareness · Engajamento · Educação" style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none">
+      </div>
+      <div>
+        <div class="mb-label" style="margin-bottom:5px">Roteiro / Legenda / Script</div>
+        <textarea id="ef-script" rows="5" placeholder="Cole aqui o roteiro completo, legenda, ou orientações para gravação..." style="width:100%;background:var(--noir3);border:1px solid rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;color:var(--cream);font-family:var(--f-ui);font-size:13px;outline:none;resize:vertical;line-height:1.5"></textarea>
+      </div>
+    </div>
+    <div class="mb-footer" style="justify-content:space-between">
+      <button class="btn btn-ghost" id="editDeleteBtn" onclick="deleteCurrentPost()" style="color:var(--red);border-color:rgba(200,75,75,.2);display:none">Excluir post</button>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn btn-ghost" onclick="closeEditModal()">Cancelar</button>
+        <button class="btn btn-gold" onclick="savePost()">Salvar post</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Estado ────────────────────────────────────────────────────────────────────
+const MONTH_NAMES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho',
+                     'Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DAY_SHORT   = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const TYPE_EMOJIS = {reels:'🎬',carrossel:'📊',stories:'📱',feed:'🖼'};
+
+let curYear  = new Date().getFullYear();
+let curMonth = new Date().getMonth() + 1; // 1–12
+let editingId = null;
+let viewingId = null;
+let activeFilter = 'todos';
+
+// ── Storage ───────────────────────────────────────────────────────────────────
+function storageKey(y, m){ return `vs_posts_${y}_${String(m).padStart(2,'0')}`; }
+
+function loadPosts(y, m){
+  const raw = localStorage.getItem(storageKey(y, m));
+  return raw ? JSON.parse(raw) : null;
+}
+
+function savePosts(y, m, posts){
+  localStorage.setItem(storageKey(y, m), JSON.stringify(posts));
+}
+
+function seedInitialData(){
+  // Semeia Abril 2025 se ainda não existir
+  const key = storageKey(2025, 4);
+  if(localStorage.getItem(key)) return;
+  const posts = [
+    {id:'p1',date:'2025-04-01',title:'Por que seu estilo não te representa — e como mudar isso',type:'reels',emoji:'🎬',status:'aprovado',objective:'Awareness · Engajamento',script:'Você já se olhou no espelho e sentiu que roupa nenhuma "funciona"?\n\nO problema geralmente não é o guarda-roupa — é a falta de coerência entre o que você veste e quem você é.\n\nMinha consultoria começa exatamente por aí: entender a sua essência para criar um estilo que seja autenticamente seu.'},
+    {id:'p2',date:'2025-04-03',title:'5 erros de colorimetria que envelhecem qualquer look',type:'carrossel',emoji:'📊',status:'pendente',objective:'Educação · Alcance',script:'Cor que envelhece — você usa sem saber\n\nSlide 1: Você sabia que a cor errada pode te envelhecer 5 anos instantaneamente?\nSlides 2–6: Cada erro com exemplo visual.\nSlide 7: Descubra as cores que rejuvenescem. Agende sua consultoria. Link na bio.'},
+    {id:'p3',date:'2025-04-05',title:'Antes e depois: transformação completa com visagismo',type:'reels',emoji:'✨',status:'aprovado',objective:'Prova social · Conversão',script:'Mostre a transformação real de uma cliente. Antes com foto neutra, depois com look completo aplicando visagismo. Narração em off explicando os conceitos utilizados.'},
+    {id:'p4',date:'2025-04-07',title:'"O dia que descobri que estava usando as cores erradas" — depoimento',type:'reels',emoji:'🎥',status:'filming',objective:'Conexão · For You',script:'Script sugerido:\n\n"Eu passei anos usando cores que me deixavam cansada, apagada. Até o dia que fiz minha consultoria de colorimetria e tudo mudou.\n\nDescobri que existem cores que iluminam o rosto — e cores que fazem exatamente o contrário.\n\nSe você já se olhou no espelho e pensou \'estou com uma cara horrível\', provavelmente é a cor da roupa."'},
+    {id:'p5',date:'2025-04-09',title:'Visagismo: como o corte certo valoriza cada formato de rosto',type:'carrossel',emoji:'💄',status:'pendente',objective:'Educação · SEO',script:'Guia visual — um slide por formato de rosto.\nFormatos: oval, redondo, quadrado, coração, retangular, diamante.\nLegenda: "Seu rosto é único — e o seu estilo deveria ser também."'},
+    {id:'p6',date:'2025-04-11',title:'3 combinações de cores que qualquer mulher pode usar',type:'reels',emoji:'🌟',status:'pendente',objective:'Alcance · Compartilhamento',script:'1. Azul marinho + off-white\n2. Tons terrosos + caramelo\n3. Preto + metalizado suave\n\nLegenda: "Quer saber quais combinações funcionam especificamente para você? É isso que fazemos na consultoria. Link na bio."'},
+    {id:'p7',date:'2025-04-14',title:'Consultoria de imagem: o que acontece na primeira sessão',type:'reels',emoji:'🎥',status:'filming',objective:'Curiosidade · Conversão',script:'Mostre os bastidores de uma consultoria real (com autorização). Explique as etapas: análise de colorimetria, visagismo, estilo de vida, montagem de looks.'},
+    {id:'p8',date:'2025-04-17',title:'Por que o tom de pele importa mais do que a cor favorita',type:'carrossel',emoji:'🎨',status:'aprovado',objective:'Educação profunda',script:'A diferença entre subtom frio, quente e neutro.\nComo identificar o seu subtom em casa.\nQuais cores potencializam cada subtom.\nErros comuns ao ignorar o subtom.'},
+    {id:'p9',date:'2025-04-19',title:'5 peças que toda mulher deveria ter no guarda-roupa',type:'stories',emoji:'👗',status:'pendente',objective:'Alcance · Salvamentos',script:'Stories sequenciais: 1 peça por slide com imagem real. Enquete no último: "Qual você já tem?" Responde nos DMs para dicas personalizadas.'},
+    {id:'p10',date:'2025-04-21',title:'Minha metodologia: do caos ao guarda-roupa com intenção',type:'reels',emoji:'📋',status:'pendente',objective:'Autoridade · Conversão',script:'Explique o processo em 60s: 1) Diagnóstico, 2) Análise de cores, 3) Mapeamento de estilo, 4) Curadoria de peças, 5) Resultado final.'},
+    {id:'p11',date:'2025-04-22',title:'Guia completo: como identificar seu subtom de pele',type:'carrossel',emoji:'📐',status:'aprovado',objective:'Educação · Salvamentos',script:'Teste da veia: veia azulada = frio, esverdeada = quente, ambos = neutro.\nTeste do metal: ouro vs prata.\nTeste do branco: branco puro vs off-white.\nResultado: tabela completa de cores por subtom.'},
+    {id:'p12',date:'2025-04-25',title:'Do básico ao sofisticado: como elevar qualquer look simples',type:'reels',emoji:'💎',status:'filming',objective:'Engajamento · Alcance',script:'Transforme um look casual em sofisticado com 3 ajustes simples: acessório certo, cor estratégica, fit perfeito. Mostre o antes e depois em tempo real.'},
+  ];
+  savePosts(2025, 4, posts);
+}
+
+// ── Render ─────────────────────────────────────────────────────────────────────
+function formatDay(dateStr){
+  const d = new Date(dateStr + 'T12:00:00');
+  return `${DAY_SHORT[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')} ${MONTH_NAMES[d.getMonth()].slice(0,3)}`;
+}
+
+function cardColor(type){
+  const map = {reels:'var(--noir4),var(--noir3)',carrossel:'#1a1610,var(--noir3)',stories:'var(--noir4),#0e1318',feed:'var(--noir3),#140e0e'};
+  return map[type] || 'var(--noir4),var(--noir3)';
+}
+
+function buildCard(p){
+  const dayLabel  = formatDay(p.date);
+  const typeCap   = p.type.charAt(0).toUpperCase() + p.type.slice(1);
+  const dotClass  = {aprovado:'ps-approved',pendente:'ps-pending',filming:'ps-filming'}[p.status] || 'ps-pending';
+  const dotLabel  = {aprovado:'Aprovado',pendente:'Revisar',filming:'Você grava'}[p.status] || 'Revisar';
+  const tagClass  = `tag-${p.type}`;
+  const emoji     = p.emoji || TYPE_EMOJIS[p.type] || '📝';
+
+  let actions = '';
+  if(p.status === 'aprovado'){
+    actions = `<div class="pa-approved-state">✓ Aprovado</div>`;
+  } else if(p.status === 'filming'){
+    actions = `
+      <button class="pa-btn pa-approve" onclick="quickApprove('${p.id}',this)">Aprovar</button>
+      <button class="pa-btn pa-review" onclick="openViewModal('${p.id}')">Script</button>`;
+  } else {
+    actions = `
+      <button class="pa-btn pa-approve" onclick="quickApprove('${p.id}',this)">Aprovar</button>
+      <button class="pa-btn pa-review" onclick="openViewModal('${p.id}')">Ver roteiro</button>`;
+  }
+
+  return `<div class="post-card" data-id="${p.id}" data-status="${p.status}" data-type="${p.type}">
+    <div class="post-thumb" style="background:linear-gradient(135deg,${cardColor(p.type)})">
+      ${emoji}
+      <div class="post-status-dot ${dotClass}">${dotLabel}</div>
+      <button class="card-edit-btn" onclick="openEditPost('${p.id}')" title="Editar">✎</button>
+    </div>
+    <div class="post-body">
+      <div class="post-day">${dayLabel}</div>
+      <div class="post-title">${p.title}</div>
+      <div class="post-meta"><span class="post-tag ${tagClass}">${typeCap}</span></div>
+    </div>
+    <div class="post-actions">${actions}</div>
+  </div>`;
+}
+
+function renderPosts(){
+  const posts = loadPosts(curYear, curMonth) || [];
+  const grid  = document.getElementById('postsGrid');
+
+  // Título do mês
+  document.getElementById('monthTitle').textContent = `${MONTH_NAMES[curMonth-1]} ${curYear}`;
+
+  // Filtra
+  const filtered = posts.filter(p => {
+    if(activeFilter === 'todos')    return true;
+    if(activeFilter === 'aprovado') return p.status === 'aprovado';
+    if(activeFilter === 'pendente') return p.status === 'pendente';
+    if(activeFilter === 'filming')  return p.status === 'filming';
+    return p.type === activeFilter;
+  });
+
+  // Ordena por data
+  filtered.sort((a,b) => a.date.localeCompare(b.date));
+
+  if(filtered.length === 0){
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--gris)">
+      <div style="font-size:36px;margin-bottom:12px">📅</div>
+      <div style="font-size:15px;margin-bottom:6px">Nenhum post neste mês ainda</div>
+      <div style="font-size:12px">Clique em <strong style="color:var(--gold)">Adicionar post</strong> para começar o planner de ${MONTH_NAMES[curMonth-1]}.</div>
+    </div>`;
+  } else {
+    grid.innerHTML = filtered.map(buildCard).join('');
+  }
+
+  updateStats();
+}
+
+function updateStats(){
+  const posts = loadPosts(curYear, curMonth) || [];
+  const total    = posts.length;
+  const approved = posts.filter(p => p.status === 'aprovado').length;
+  const pending  = posts.filter(p => p.status === 'pendente').length;
+  const filming  = posts.filter(p => p.status === 'filming').length;
+  const pct = total > 0 ? Math.round(approved/total*100) : 0;
+
+  document.getElementById('statTotal').textContent    = total;
+  document.getElementById('statApproved').textContent  = approved;
+  document.getElementById('statPending').textContent   = pending;
+  document.getElementById('statFilming').textContent   = filming;
+  document.getElementById('statApprovedPct').textContent = pct + '%';
+  document.getElementById('progressFill').style.width  = pct + '%';
+  document.getElementById('progressPct').textContent   = pct + '% aprovado';
+  document.querySelector('.sc-sub').textContent = `${MONTH_NAMES[curMonth-1]} ${curYear}`;
+}
+
+// ── Navegação de mês ──────────────────────────────────────────────────────────
+function changeMonth(delta){
+  curMonth += delta;
+  if(curMonth > 12){ curMonth = 1; curYear++; }
+  if(curMonth < 1) { curMonth = 12; curYear--; }
+  activeFilter = 'todos';
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  document.querySelector('.filter-chip').classList.add('active');
+  renderPosts();
+}
+
+// ── Aprovação ─────────────────────────────────────────────────────────────────
+function quickApprove(id, btn){
+  const posts = loadPosts(curYear, curMonth) || [];
+  const p = posts.find(x => x.id === id);
+  if(!p) return;
+  p.status = 'aprovado';
+  savePosts(curYear, curMonth, posts);
+  renderPosts();
+}
+
+function approveAll(){
+  const posts = loadPosts(curYear, curMonth) || [];
+  posts.forEach(p => p.status = 'aprovado');
+  savePosts(curYear, curMonth, posts);
+  renderPosts();
+}
+
+// ── Modal: ver roteiro ────────────────────────────────────────────────────────
+function openViewModal(id){
+  const posts = loadPosts(curYear, curMonth) || [];
+  const p = posts.find(x => x.id === id);
+  if(!p) return;
+  viewingId = id;
+  document.getElementById('modalTitle').textContent    = p.title;
+  document.getElementById('modalFormat').textContent   = p.type.charAt(0).toUpperCase() + p.type.slice(1);
+  document.getElementById('modalObjective').textContent= p.objective || '—';
+  document.getElementById('modalScript').textContent   = p.script || '—';
+  document.getElementById('modalApproveBtn').onclick   = () => { quickApprove(id); closeViewModal(); };
+  document.getElementById('modalApproveBtn').style.display = p.status === 'aprovado' ? 'none' : '';
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeViewModal(){ document.getElementById('modalOverlay').classList.remove('open'); }
+
+// ── Modal: editar / novo post ─────────────────────────────────────────────────
+function openNewPost(){
+  editingId = null;
+  document.getElementById('editModalTitle').textContent = 'Novo Post';
+  document.getElementById('editDeleteBtn').style.display = 'none';
+  // Data padrão: 1º do mês atual
+  document.getElementById('ef-date').value      = `${curYear}-${String(curMonth).padStart(2,'0')}-01`;
+  document.getElementById('ef-type').value      = 'reels';
+  document.getElementById('ef-title').value     = '';
+  document.getElementById('ef-emoji').value     = '';
+  document.getElementById('ef-status').value    = 'pendente';
+  document.getElementById('ef-objective').value = '';
+  document.getElementById('ef-script').value    = '';
+  document.getElementById('editOverlay').classList.add('open');
+}
+
+function openEditPost(id){
+  const posts = loadPosts(curYear, curMonth) || [];
+  const p = posts.find(x => x.id === id);
+  if(!p) return;
+  editingId = id;
+  document.getElementById('editModalTitle').textContent = 'Editar Post';
+  document.getElementById('editDeleteBtn').style.display = '';
+  document.getElementById('ef-date').value      = p.date;
+  document.getElementById('ef-type').value      = p.type;
+  document.getElementById('ef-title').value     = p.title;
+  document.getElementById('ef-emoji').value     = p.emoji || '';
+  document.getElementById('ef-status').value    = p.status;
+  document.getElementById('ef-objective').value = p.objective || '';
+  document.getElementById('ef-script').value    = p.script || '';
+  document.getElementById('editOverlay').classList.add('open');
+}
+
+function closeEditModal(){ document.getElementById('editOverlay').classList.remove('open'); }
+
+function savePost(){
+  const date      = document.getElementById('ef-date').value;
+  const type      = document.getElementById('ef-type').value;
+  const title     = document.getElementById('ef-title').value.trim();
+  const emoji     = document.getElementById('ef-emoji').value.trim() || TYPE_EMOJIS[type];
+  const status    = document.getElementById('ef-status').value;
+  const objective = document.getElementById('ef-objective').value.trim();
+  const script    = document.getElementById('ef-script').value.trim();
+
+  if(!date || !title){ alert('Preencha ao menos a data e o título.'); return; }
+
+  const posts = loadPosts(curYear, curMonth) || [];
+
+  if(editingId){
+    const idx = posts.findIndex(x => x.id === editingId);
+    if(idx >= 0) posts[idx] = {...posts[idx], date, type, title, emoji, status, objective, script};
+  } else {
+    const id = 'p' + Date.now();
+    posts.push({id, date, type, title, emoji, status, objective, script});
+  }
+
+  savePosts(curYear, curMonth, posts);
+  closeEditModal();
+  renderPosts();
+}
+
+function deleteCurrentPost(){
+  if(!editingId) return;
+  if(!confirm('Excluir este post?')) return;
+  let posts = loadPosts(curYear, curMonth) || [];
+  posts = posts.filter(x => x.id !== editingId);
+  savePosts(curYear, curMonth, posts);
+  closeEditModal();
+  renderPosts();
+}
+
+// ── Filtros ────────────────────────────────────────────────────────────────────
+function filterPosts(filter, btn){
+  activeFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  renderPosts();
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+seedInitialData();
+renderPosts();
+</script>
+</body>
+</html>

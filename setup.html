@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup — VS Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1A1A1A;--surface:#212121;--surface-2:#272727;--surface-3:#2E2E2E;
+  --border:rgba(255,255,255,0.07);--border-h:rgba(201,168,76,0.3);
+  --cream:#EAF0EB;--cream-dim:rgba(245,240,232,0.55);--cream-faint:rgba(245,240,232,0.08);
+  --or:#2E7D58;--or-dim:rgba(201,168,76,0.16);--or-faint:rgba(201,168,76,0.07);
+  --gris:#8C8C8C;--gris-dim:rgba(140,140,140,0.15);
+  --danger:#C84B4B;--danger-dim:rgba(200,75,75,0.14);
+  --success:#3DAD72;--success-dim:rgba(75,140,106,0.14);
+  --font-d:'Cormorant Garamond',Georgia,serif;--font-ui:'DM Sans',sans-serif;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--cream);font-family:var(--font-ui);font-size:14px;}
+a{color:var(--or);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+.page{max-width:740px;margin:0 auto;padding:48px 24px 80px;}
+.header{text-align:center;margin-bottom:48px;}
+.logo-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:16px;}
+.logo-dot{width:36px;height:36px;border-radius:8px;background:var(--or);display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:600;font-size:17px;color:#080F0C;}
+.logo-name{font-family:var(--font-d);font-size:22px;font-weight:500;}
+.page-title{font-family:var(--font-d);font-size:36px;font-weight:300;color:var(--cream);margin-bottom:8px;}
+.page-title span{color:var(--or);font-style:italic;}
+.page-sub{font-size:14px;color:var(--gris);line-height:1.6;}
+
+/* Progress bar */
+.progress-wrap{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin-bottom:36px;}
+.progress-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.progress-label{font-size:13px;color:var(--cream-dim);}
+.progress-pct{font-size:22px;font-family:var(--font-d);color:var(--or);}
+.progress-bar{height:5px;background:var(--surface-3);border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--or);border-radius:3px;transition:width .4s ease;}
+.step-dots{display:flex;gap:6px;margin-top:12px;}
+.step-dot{flex:1;height:3px;border-radius:2px;background:var(--surface-3);transition:background .3s;}
+.step-dot.done{background:var(--or);}
+
+/* Section */
+.section{margin-bottom:28px;}
+.section-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--or-dim);color:var(--or);font-size:12px;font-weight:500;flex-shrink:0;}
+.section-num.done-num{background:var(--success-dim);color:#6FCF97;}
+.section-head-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+.section-title{font-family:var(--font-d);font-size:20px;font-weight:300;color:var(--cream);}
+.section-badge{font-size:11px;padding:2px 9px;border-radius:10px;flex-shrink:0;}
+.badge-free{background:var(--success-dim);color:#6FCF97;}
+.badge-paid{background:var(--or-dim);color:var(--or);}
+.badge-ext{background:var(--gris-dim);color:var(--gris);}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px;}
+.card-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;user-select:none;}
+.card-head:hover{background:var(--cream-faint);}
+.card-check{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--border-h);background:transparent;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;cursor:pointer;}
+.card-check.checked{background:var(--or);border-color:var(--or);}
+.card-check svg{display:none;}
+.card-check.checked svg{display:block;}
+.card-title{font-size:13.5px;color:var(--cream);flex:1;}
+.card-title.checked-title{color:var(--gris);text-decoration:line-through;}
+.card-time{font-size:11.5px;color:var(--gris);}
+.card-arrow{font-size:11px;color:var(--gris);transition:transform .2s;}
+.card-arrow.open{transform:rotate(180deg);}
+.card-body{padding:0 18px;max-height:0;overflow:hidden;transition:max-height .3s ease,padding .3s;}
+.card-body.open{max-height:600px;padding:0 18px 16px;}
+
+.step-list{list-style:none;margin:0;}
+.step-list li{padding:6px 0 6px 20px;position:relative;font-size:13px;color:var(--cream-dim);line-height:1.5;border-bottom:1px solid var(--border);}
+.step-list li:last-child{border-bottom:none;}
+.step-list li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:var(--or);opacity:.6;}
+.step-list li b{color:var(--cream);}
+.step-list li code{font-family:'Courier New',monospace;font-size:11.5px;background:var(--surface-3);padding:1px 5px;border-radius:3px;color:var(--or);}
+
+.cmd-block{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:11px 14px;margin:8px 0;font-family:'Courier New',monospace;font-size:12px;color:#6FCF97;line-height:1.7;position:relative;}
+.cmd-copy{position:absolute;top:8px;right:8px;background:transparent;border:1px solid var(--border);border-radius:5px;color:var(--gris);font-size:11px;padding:2px 8px;cursor:pointer;font-family:var(--font-ui);}
+.cmd-copy:hover{border-color:var(--or);color:var(--or);}
+.note{background:var(--or-faint);border-left:2px solid var(--or);padding:9px 13px;border-radius:0 6px 6px 0;font-size:12.5px;color:var(--cream-dim);line-height:1.5;margin:8px 0;}
+.link-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 13px;border-radius:6px;background:var(--or-dim);color:var(--or);font-size:12.5px;border:1px solid rgba(201,168,76,.2);margin-top:8px;transition:all .15s;}
+.link-btn:hover{background:rgba(201,168,76,.25);text-decoration:none;}
+
+.divider{height:1px;background:var(--border);margin:28px 0;}
+
+/* Env table */
+.env-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+.env-table th{text-align:left;padding:7px 10px;color:var(--gris);font-weight:400;font-size:11px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);}
+.env-table td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:top;}
+.env-table tr:last-child td{border-bottom:none;}
+.env-key{font-family:'Courier New',monospace;color:var(--or);font-size:11.5px;}
+.env-src{color:var(--gris);}
+
+/* Final CTA */
+.cta-box{background:linear-gradient(135deg,rgba(46,125,88,.08),rgba(201,168,76,.03));border:1px solid rgba(201,168,76,.2);border-radius:12px;padding:28px;text-align:center;margin-top:36px;}
+.cta-title{font-family:var(--font-d);font-size:26px;font-weight:300;color:var(--cream);margin-bottom:8px;}
+.cta-title span{color:var(--or);font-style:italic;}
+.cta-sub{font-size:13px;color:var(--gris);margin-bottom:18px;line-height:1.6;}
+.cta-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.btn-primary{padding:10px 20px;border-radius:8px;border:none;background:var(--or);color:#080F0C;font-size:13px;font-family:var(--font-ui);cursor:pointer;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn-outline{padding:10px 18px;border-radius:8px;border:1px solid var(--border-h);background:transparent;color:var(--or);font-size:13px;font-family:var(--font-ui);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="logo-row">
+      <div class="logo-dot">V</div>
+      <div class="logo-name">VS Platform</div>
+    </div>
+    <div class="page-title">Guia de <span>deploy</span></div>
+    <div class="page-sub">4 etapas para colocar a plataforma e as automações no ar.<br>Tempo estimado: 45–90 minutos (excluindo aprovação WhatsApp).</div>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-top">
+      <div class="progress-label">Progresso da configuração</div>
+      <div class="progress-pct" id="pct">0%</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="pbar" style="width:0%"></div></div>
+    <div class="step-dots" id="dots"></div>
+  </div>
+
+  <!-- ETAPA 1 — Vercel -->
+  <div class="section">
+    <div class="section-head-row">
+      <div class="section-num" id="num-1">1</div>
+      <div class="section-title">Hospedar os arquivos HTML</div>
+      <span class="section-badge badge-free">Grátis</span>
+      <span style="font-size:11.5px;color:var(--gris);margin-left:auto;">~5 min</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c1a')">
+        <div class="card-check" id="chk-c1a" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c1a">Criar conta no Vercel</div>
+        <span class="card-time">1 min</span>
+        <span class="card-arrow" id="arr-c1a">▼</span>
+      </div>
+      <div class="card-body" id="c1a">
+        <ul class="step-list">
+          <li>Acesse <a href="https://vercel.com/signup" target="_blank">vercel.com/signup</a> e crie conta com GitHub ou Google</li>
+          <li>Não é necessário cartão de crédito — plano Hobby é gratuito</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c1b')">
+        <div class="card-check" id="chk-c1b" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c1b">Instalar o CLI e fazer deploy</div>
+        <span class="card-time">5 min</span>
+        <span class="card-arrow" id="arr-c1b">▼</span>
+      </div>
+      <div class="card-body" id="c1b">
+        <ul class="step-list">
+          <li>Abra o terminal e instale o CLI:</li>
+        </ul>
+        <div class="cmd-block">
+          npm install -g vercel
+          <button class="cmd-copy" onclick="copyCmd(this)">Copiar</button>
+        </div>
+        <ul class="step-list">
+          <li>Navegue até a pasta do projeto:</li>
+        </ul>
+        <div class="cmd-block">
+          cd "/Users/macbook/VS Marketing/vs-platform"
+          <button class="cmd-copy" onclick="copyCmd(this)">Copiar</button>
+        </div>
+        <ul class="step-list">
+          <li>Faça o primeiro deploy:</li>
+        </ul>
+        <div class="cmd-block">
+          vercel
+          <button class="cmd-copy" onclick="copyCmd(this)">Copiar</button>
+        </div>
+        <ul class="step-list">
+          <li>Nas perguntas do wizard: <b>Project name</b> → <code>vs-platform</code>, <b>directory</b> → <code>./</code>, resto padrão</li>
+          <li>Ao final aparece a URL pública — guarde ela</li>
+          <li>Para próximos deploys (após editar arquivos): <code>vercel --prod</code></li>
+        </ul>
+        <div class="note">Se não tiver Node instalado, baixe em <a href="https://nodejs.org" target="_blank">nodejs.org</a> (versão LTS).</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ETAPA 2 — n8n -->
+  <div class="section">
+    <div class="section-head-row">
+      <div class="section-num" id="num-2">2</div>
+      <div class="section-title">Subir o n8n</div>
+      <span class="section-badge badge-paid">~$5/mês</span>
+      <span style="font-size:11.5px;color:var(--gris);margin-left:auto;">~15 min</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c2a')">
+        <div class="card-check" id="chk-c2a" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c2a">Deploy do n8n no Railway</div>
+        <span class="card-time">10 min</span>
+        <span class="card-arrow" id="arr-c2a">▼</span>
+      </div>
+      <div class="card-body" id="c2a">
+        <ul class="step-list">
+          <li>Acesse <a href="https://railway.app" target="_blank">railway.app</a> → <b>New Project</b></li>
+          <li>Busque <b>n8n</b> no marketplace e clique em Deploy</li>
+          <li>Aguarde ~2 minutos — Railway vai gerar uma URL pública automaticamente</li>
+          <li>Acesse a URL, crie seu usuário admin</li>
+          <li>Em <b>Settings → Environment Variables</b> no Railway, adicione:</li>
+        </ul>
+        <div class="cmd-block">
+N8N_BASIC_AUTH_ACTIVE=true
+N8N_BASIC_AUTH_USER=admin
+N8N_BASIC_AUTH_PASSWORD=suasenhaforte
+WEBHOOK_URL=https://sua-url.up.railway.app
+        <button class="cmd-copy" onclick="copyCmd(this)">Copiar</button>
+        </div>
+        <div class="note">Alternativa 100% gratuita por 14 dias: <a href="https://n8n.io/cloud" target="_blank">n8n.io/cloud</a> — cria conta, já vem com URL e sem configuração.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c2b')">
+        <div class="card-check" id="chk-c2b" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c2b">Importar os 5 workflows</div>
+        <span class="card-time">5 min</span>
+        <span class="card-arrow" id="arr-c2b">▼</span>
+      </div>
+      <div class="card-body" id="c2b">
+        <ul class="step-list">
+          <li>No n8n: menu lateral → <b>Workflows</b> → botão <b>+</b> → <b>Import from file</b></li>
+          <li>Importe cada arquivo da pasta <code>automacoes/</code>:</li>
+          <li><code>01_entrada_lead.json</code> — entrada de leads via formulário</li>
+          <li><code>02_followup_48h.json</code> — follow-up automático após 48h</li>
+          <li><code>03_confirmacao_reuniao.json</code> — confirmação + lembrete de reunião</li>
+          <li><code>04_nutricao_proposta.json</code> — sequência pós-proposta</li>
+          <li><code>05_relatorio_semanal.json</code> — relatório toda segunda às 9h</li>
+          <li>Em cada workflow, clique no node de <b>Webhook</b> e copie a <b>Production URL</b></li>
+          <li>Substitua <code>SEU_GOOGLE_SHEET_ID</code> pelo ID da sua planilha em todos os nodes de Google Sheets</li>
+          <li>Ative cada workflow com o toggle no canto superior direito</li>
+        </ul>
+        <div class="note">Para a credencial do Google Sheets: n8n → Credentials → Add → Google Sheets OAuth2 → siga o fluxo de autorização.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ETAPA 3 — WhatsApp -->
+  <div class="section">
+    <div class="section-head-row">
+      <div class="section-num" id="num-3">3</div>
+      <div class="section-title">Conectar WhatsApp Business API</div>
+      <span class="section-badge badge-ext">Meta / 1–3 dias</span>
+      <span style="font-size:11.5px;color:var(--gris);margin-left:auto;">~30 min setup</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c3a')">
+        <div class="card-check" id="chk-c3a" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c3a">Criar App na Meta e pegar credenciais</div>
+        <span class="card-time">20 min</span>
+        <span class="card-arrow" id="arr-c3a">▼</span>
+      </div>
+      <div class="card-body" id="c3a">
+        <ul class="step-list">
+          <li>Acesse <a href="https://developers.facebook.com" target="_blank">developers.facebook.com</a> → <b>My Apps → Create App</b></li>
+          <li>Tipo: <b>Business</b> → dê um nome, vincule à sua conta Meta Business</li>
+          <li>No painel do App: <b>Add Product → WhatsApp</b></li>
+          <li>Em <b>WhatsApp → API Setup</b>, copie:
+            <ul style="margin-top:6px;padding-left:16px;">
+              <li style="border:none;padding:3px 0;">→ <b>Phone Number ID</b> (ex: <code>123456789012345</code>)</li>
+              <li style="border:none;padding:3px 0;">→ <b>WhatsApp Business Account ID</b></li>
+              <li style="border:none;padding:3px 0;">→ <b>Temporary Access Token</b> (válido 24h para testes)</li>
+            </ul>
+          </li>
+          <li>Para token permanente: <b>Meta Business Suite → System Users → Criar usuário Admin → Gerar token</b> com permissões <code>whatsapp_business_messaging</code></li>
+          <li>Adicione o número de teste aprovado pela Meta para fazer os primeiros envios</li>
+        </ul>
+        <div class="note">Para produção, o número precisa ser verificado pela Meta — processo leva 1–3 dias úteis.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c3b')">
+        <div class="card-check" id="chk-c3b" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c3b">Configurar credenciais no n8n</div>
+        <span class="card-time">5 min</span>
+        <span class="card-arrow" id="arr-c3b">▼</span>
+      </div>
+      <div class="card-body" id="c3b">
+        <ul class="step-list">
+          <li>No n8n: <b>Credentials → Add → HTTP Header Auth</b></li>
+          <li><b>Name:</b> <code>WhatsApp Meta API</code></li>
+          <li><b>Header Name:</b> <code>Authorization</code></li>
+          <li><b>Header Value:</b> <code>Bearer SEU_ACCESS_TOKEN</code></li>
+          <li>Em cada node <b>HTTP Request</b> dos workflows, selecione essa credencial</li>
+          <li>Substitua <code>{{ $env.WHATSAPP_PHONE_NUMBER_ID }}</code> pelo ID real ou configure a variável de ambiente no n8n</li>
+        </ul>
+        <div class="note">No Railway: Settings → Variables → adicione <code>WHATSAPP_PHONE_NUMBER_ID</code> e <code>SDR_WHATSAPP</code> com os valores reais.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ETAPA 4 — Conectar CRM -->
+  <div class="section">
+    <div class="section-head-row">
+      <div class="section-num" id="num-4">4</div>
+      <div class="section-title">Conectar CRM ↔ n8n</div>
+      <span class="section-badge badge-free">Sem custo</span>
+      <span style="font-size:11.5px;color:var(--gris);margin-left:auto;">~5 min</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c4a')">
+        <div class="card-check" id="chk-c4a" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c4a">Colar as URLs dos webhooks no CRM</div>
+        <span class="card-time">5 min</span>
+        <span class="card-arrow" id="arr-c4a">▼</span>
+      </div>
+      <div class="card-body" id="c4a">
+        <ul class="step-list">
+          <li>Abra o CRM → <b>Integrações</b> (sidebar → Configurações)</li>
+          <li>Cole a URL do webhook 01 no campo <b>"Entrada de lead"</b></li>
+          <li>Cole a URL do webhook 03 no campo <b>"Reunião agendada"</b></li>
+          <li>Cole a URL do webhook 04 no campo <b>"Proposta enviada"</b></li>
+          <li>Clique <b>Salvar configuração</b></li>
+          <li>Clique <b>Testar webhook 01</b> — deve aparecer status 200 no log</li>
+        </ul>
+        <div class="note">As URLs ficam salvas no navegador (localStorage). Cada usuário/dispositivo precisa configurar uma vez.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head" onclick="expandCard('c4b')">
+        <div class="card-check" id="chk-c4b" onclick="event.stopPropagation();toggleCheck(this)">
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M2 6l3 3 5-5" stroke="#080F0C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="card-title" id="ttl-c4b">Testar o fluxo completo</div>
+        <span class="card-time">10 min</span>
+        <span class="card-arrow" id="arr-c4b">▼</span>
+      </div>
+      <div class="card-body" id="c4b">
+        <ul class="step-list">
+          <li>No CRM → Pipeline → clique <b>Novo lead</b> → preencha com seu número de teste</li>
+          <li>Você deve receber o WhatsApp de boas-vindas em segundos</li>
+          <li>No kanban, arraste o lead para <b>Reunião Agendada</b> → você deve receber confirmação por WhatsApp</li>
+          <li>Arraste para <b>Proposta Enviada</b> → inicia a sequência de 4 mensagens (D+0, D+2, D+5, D+7)</li>
+          <li>Aguarde segunda-feira às 9h para o relatório semanal automático</li>
+        </ul>
+        <div class="note">Verifique as execuções no n8n: Executions → veja o histórico de cada workflow rodando.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Variáveis de ambiente -->
+  <div class="section">
+    <div class="section-head-row">
+      <div class="section-title" style="font-size:17px;">Variáveis de ambiente</div>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+      <table class="env-table">
+        <thead>
+          <tr><th>Variável</th><th>Onde pegar</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="env-key">WHATSAPP_PHONE_NUMBER_ID</td><td class="env-src">Meta Developers → App → WhatsApp → API Setup</td></tr>
+          <tr><td class="env-key">WHATSAPP_ACCESS_TOKEN</td><td class="env-src">Meta Business Suite → System Users → Gerar token</td></tr>
+          <tr><td class="env-key">SDR_WHATSAPP</td><td class="env-src">Número WhatsApp do responsável (ex: 5511999990000)</td></tr>
+          <tr><td class="env-key">GOOGLE_SHEET_ID</td><td class="env-src">URL da planilha → /spreadsheets/d/<b>ESTE_TRECHO</b>/edit</td></tr>
+          <tr><td class="env-key">N8N_WH_01</td><td class="env-src">n8n → Workflow 01 → node Webhook → Production URL</td></tr>
+          <tr><td class="env-key">N8N_WH_03</td><td class="env-src">n8n → Workflow 03 → node Webhook → Production URL</td></tr>
+          <tr><td class="env-key">N8N_WH_04</td><td class="env-src">n8n → Workflow 04 → node Webhook → Production URL</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note" style="margin-top:10px;">O arquivo <code>.env.example</code> na raiz do projeto tem todos esses campos prontos para preencher.</div>
+  </div>
+
+  <!-- CTA final -->
+  <div class="cta-box">
+    <div class="cta-title">Tudo <span>configurado?</span></div>
+    <div class="cta-sub">Acesse a plataforma e comece a usar o CRM, o pipeline e as automações.</div>
+    <div class="cta-btns">
+      <a href="index.html" class="btn-primary">Abrir painel admin →</a>
+      <a href="portal/crm/pipeline_kanban.html" class="btn-outline">Abrir pipeline</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CHECKS = ['c1a','c1b','c2a','c2b','c3a','c3b','c4a','c4b'];
+
+// Load saved state
+window.addEventListener('DOMContentLoaded', () => {
+  CHECKS.forEach(id => {
+    if(localStorage.getItem('setup_'+id) === '1') applyCheck(id, true);
+  });
+  buildDots();
+  updateProgress();
+});
+
+function toggleCheck(el){
+  const id = el.id.replace('chk-','');
+  const now = el.classList.contains('checked');
+  applyCheck(id, !now);
+  localStorage.setItem('setup_'+id, !now ? '1' : '0');
+  updateProgress();
+}
+
+function applyCheck(id, on){
+  const chk = document.getElementById('chk-'+id);
+  const ttl = document.getElementById('ttl-'+id);
+  if(on){ chk.classList.add('checked'); ttl.classList.add('checked-title'); }
+  else  { chk.classList.remove('checked'); ttl.classList.remove('checked-title'); }
+}
+
+function expandCard(id){
+  const body = document.getElementById(id);
+  const arr  = document.getElementById('arr-'+id);
+  const open = body.classList.toggle('open');
+  if(arr) arr.classList.toggle('open', open);
+}
+
+function buildDots(){
+  const wrap = document.getElementById('dots');
+  CHECKS.forEach(id => {
+    const d = document.createElement('div');
+    d.className = 'step-dot';
+    d.id = 'dot-'+id;
+    wrap.appendChild(d);
+  });
+}
+
+function updateProgress(){
+  const done = CHECKS.filter(id => localStorage.getItem('setup_'+id) === '1').length;
+  const pct  = Math.round(done / CHECKS.length * 100);
+  document.getElementById('pct').textContent  = pct+'%';
+  document.getElementById('pbar').style.width = pct+'%';
+  CHECKS.forEach(id => {
+    const dot = document.getElementById('dot-'+id);
+    if(dot) dot.classList.toggle('done', localStorage.getItem('setup_'+id) === '1');
+  });
+  // section nums
+  const sections = {1:['c1a','c1b'],2:['c2a','c2b'],3:['c3a','c3b'],4:['c4a','c4b']};
+  Object.entries(sections).forEach(([n,ids]) => {
+    const allDone = ids.every(id => localStorage.getItem('setup_'+id) === '1');
+    const num = document.getElementById('num-'+n);
+    if(allDone){ num.classList.add('done-num'); num.textContent = '✓'; }
+    else       { num.classList.remove('done-num'); num.textContent = n; }
+  });
+}
+
+function copyCmd(btn){
+  const block = btn.parentElement;
+  const text  = block.childNodes[0].textContent.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copiado!';
+    setTimeout(() => btn.textContent = orig, 1500);
+  });
+}
+</script>
+</body>
+</html>
